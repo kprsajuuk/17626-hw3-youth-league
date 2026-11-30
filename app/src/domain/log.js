@@ -8,7 +8,8 @@ const ACTIVITY_TYPES = ['publish', 'heads-up', 'publish-rejected', 'heads-up-rej
 const CHANNELS = ['in-app', 'email', 'text', 'call'];
 // REQ-13 (V2, CR-7): dispatch records "sent"; a later delivery report records "delivered".
 const STATUSES = ['sent', 'delivered', 'failed'];
-const TRIGGERS = ['publish', 'urgent', 'no-confirmation-5min', 'no-confirmation-2min', 'delivery-report'];
+// REQ-21 (A4-CR-2): post-kickoff reminder texts have their own trigger.
+const TRIGGERS = ['publish', 'urgent', 'no-confirmation-5min', 'no-confirmation-2min', 'delivery-report', 'reminder-after-kickoff'];
 
 // REQ-06
 export function appendActivity(store, { type, authorId, content }) {

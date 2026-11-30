@@ -240,3 +240,53 @@ Clarifications (2026-11-17) settled the behavior; these items settle how to buil
   test for US6 #9.
 - **Rationale**: The spec was made consistent with the existing behavior.
 - **Alternatives considered**: None; the spec decision is fixed (OQ-9 open with Ray).
+
+## R-17 Post-kickoff reminders (A4-CR-2, REQ-21, REQ-10, REQ-12, REQ-17, REQ-20)
+
+- **Decision**: Reminders are ordinary `ScheduledEscalation`s with a new field
+  `kind: 'reminder'` (existing escalations become `kind: 'fallback'`).
+  - **Risk time** is derived, not stored: `riskTime(notice) = min(notice.old.kickoff,
+    notice.new.kickoff ?? notice.old.kickoff)`, the same "sooner kickoff" that `publishChange`
+    already computes for `urgent`. A cancellation has no `new.kickoff`, so T is the old kickoff.
+  - `dispatchFinalNotice()` schedules, for every recipient whose role is `parent`, four text
+    escalations with `kind: 'reminder'` and `dueAt = T + k · 15 min` for k = 0…3
+    (`REMINDER_INTERVAL = 15 min`, `REMINDER_COUNT = 4`). The window bound "none at or after
+    T + 60" therefore needs no runtime check. Coaches get none; heads-ups are never dispatched
+    through this function, so they never get reminders.
+  - `processDueEscalations()` (unchanged order and timing, `dueAt` order, stamped with `dueAt`):
+    cancels a due escalation if the notice is superseded or the recipient is confirmed (per
+    child, R-15), as today. The V2 rule "cancel if `dueAt` ≥ current kickoff" now applies only to
+    `kind: 'fallback'`. A reminder that is sent appends a text record with trigger
+    `reminder-after-kickoff` and content `"Reminder: " + renderNoticeContent(…)`, so it always
+    carries the current notice and only the parent's own `childIds` (REQ-08, REQ-18). A missing
+    phone gives a `failed` record through the existing `deliver()` path.
+  - Stop rules come free from V2 code: `confirmReceipt()` already cancels every pending escalation
+    of each now-confirmed recipient (so Wes is cancelled when Erin confirms both children), and
+    `publishChange()` already cancels every pending escalation of a superseded notice (S5).
+  - Large clock jumps: escalations are processed in `dueAt` order and stamped with `dueAt`, so a
+    jump from T − 1 min to T + 90 min yields exactly T, T+15, T+30, T+45. A confirmation is
+    recorded at the then-current clock time and cancels later reminders at once, so no reminder
+    due after it can be sent.
+  - Parent alert: `alertsFor()` sets `unconfirmed = state === 'current' && !confirmed` (no longer
+    `&& !started`); `started` stays on the alert for the "Started" tag. `alertCard` loses the
+    "Game started – no confirmation needed" badge; an unconfirmed alert always renders with
+    "Confirm receipt", in "Needs your confirmation", at any time. Superseded or confirmed alerts
+    never render the button (unchanged). Coaches' own alerts follow the same rule (REQ-12 applies
+    to every recipient), though coaches get no reminders.
+  - Delivery-log label: trigger `reminder-after-kickoff` is shown as "Reminder after kickoff".
+    Reminders are `sent` records, so they get the usual `delivered` report a minute later (R-14).
+  - Demo path: no new control. S1 from 08:30 reaches T = 10:00 with "+5 min" × 18; walkthrough L
+    (time move to 08:40) shows the first reminder after two presses.
+- **Rationale**: Reusing the escalation entity keeps one scheduler, one set of cancel paths and one
+  time-stamping rule (Constitution VIII), and the four fixed due times make AC-2's "exactly 4, none
+  at or after T + 60" true by construction. Scheduling at publish time is safe because T never
+  changes for a notice: a later change creates a new notice (which cancels the old reminders and
+  schedules its own).
+- **Alternatives considered**:
+  - A second tick handler that derives due reminders from the log, like delivery reports (R-14):
+    needs its own "already sent?" and "confirmed at that time?" logic, duplicating cancel rules.
+  - Re-scheduling one reminder at a time (each send schedules the next): same result with more
+    moving parts and a harder-to-test window bound.
+  - Keeping the alert under "Earlier messages" but with a Confirm button (AC-4 minimum): weaker
+    for Mike's need; the target puts it in "Needs your confirmation".
+  - Calls after kickoff, or coach reminders: out of scope by the spec (texts to parents only).

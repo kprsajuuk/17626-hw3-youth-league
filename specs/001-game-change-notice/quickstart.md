@@ -2,7 +2,8 @@
 
 How to run the prototype and check that it meets [spec.md](spec.md). Screens are described in
 [contracts/ui-views.md](contracts/ui-views.md); seed fixtures in [research.md](research.md) R-9.
-**(V2)** marks steps changed or added for V2 (CR-1…CR-9).
+**(V2)** marks steps changed or added for V2 (CR-1…CR-9). **(A4-CR-2)** marks steps changed or
+added for the post-kickoff reminders (REQ-21).
 
 ## Prerequisites
 
@@ -125,11 +126,13 @@ Each check maps to spec scenarios. Expected results must match exactly.
    as Mike.
 2. Press **+5 min** twice (clock 08:40). Expect for Brenda and Coach – U10 Blue: the game is
    tagged "Started"; no publish or heads-up control. (US1 #13)
-3. Persona **Mike**: the game is still listed, tagged "Started"; its alert is not under "Needs
-   your confirmation" but under Earlier messages with "Game started – no confirmation needed".
-   (US5 #4)
-4. Delivery log: calls due at 08:32 were sent (before kickoff); after 08:40 no further text or
-   call appears for this notice, however far the clock is advanced. (REQ-10, REQ-20)
+3. *(A4-CR-2)* Persona **Mike**: the game is still listed, tagged "Started"; its alert is still
+   under "Needs your confirmation" with **Confirm receipt**; "no confirmation needed" does not
+   appear. (US5 #4)
+4. *(A4-CR-2)* Delivery log: calls due at 08:32 were sent (before kickoff); no call at or after
+   08:40. The only later texts for this notice are "Reminder after kickoff" texts to unconfirmed
+   parents at 08:40, 08:55, 09:10 and 09:25; nothing after that, however far the clock is
+   advanced. (REQ-10, REQ-11, REQ-20, REQ-21)
 
 ### M. (V2, CR-7) Sent → delivered — Reset demo
 1. Brenda publishes any verified change to the U12 game. Open its notice status at once. Expect:
@@ -148,6 +151,35 @@ Each check maps to spec scenarios. Expected results must match exactly.
    (non-urgent) change to the U12 game. Press **+1 min** twice; as **Olga (Family O)** Confirm
    receipt. Press **+5 min**. Expect: no text to Olga or Omar; Omar's alert shows receipt
    confirmed; Coach – U12 Red lists Family O as confirmed. (REQ-10, REQ-13)
+
+### O. (A4-CR-2) Reminders after kickoff — Reset demo before each part
+All parts: Brenda publishes at Sat 08:30 with verification "Parks Department", 08:20. Read the
+results in Brenda's **Delivery log** (trigger "Reminder after kickoff") and in the parent views.
+1. **S1, AC-1/AC-2.** Cancel U10 Blue vs U10 Red (Sat 10:00), instruction "No game today; do not
+   travel." Nobody confirms. Press **+5 min** until 10:05. Expect: 15 reminder texts stamped
+   10:00, one per notified parent (a parent with no phone shows "failed"); none to Ray or any
+   U10 Red / U12 person; the 08:30 urgent texts and 08:32 calls are unchanged. Continue to 11:30:
+   each parent has reminders at 10:00, 10:15, 10:30, 10:45 only. (US7 #1–2)
+2. **S1, AC-4/AC-5.** At 10:20 and again at 11:10, switch to **Mike**: the alert (Max) is under
+   "Needs your confirmation" with **Confirm receipt**; the game is tagged "Started". Read the
+   reminders to **Wes**: each starts "Reminder:", contains "The game will not take place." and
+   names only Emma E.; **Xavier** has none. At 11:10 press Confirm receipt as Mike: the alert
+   moves out of "Needs your confirmation". (US7 #4–5)
+3. **S2.** Move U12 Red vs U12 Gold (Sun 10:00) to Field 7. Advance to Sun 10:05 (use **+5 min**;
+   the day changes). Expect 8 reminders at Sun 10:00; at Sun 11:30, 4 per parent. Mike's alert
+   (Mia) stays under "Needs your confirmation" at Sun 10:20 and 11:10. (US7 #1, #2, #4)
+4. **S3.** Move U10 Blue vs U10 Red kickoff to Sat 13:00. Advance to 10:05: 15 reminders at
+   10:00, although the game is not tagged "Started" (kickoff now 13:00). (US7 #1)
+5. **S4, AC-3.** As step 1, but at 09:00 confirm as **Erin**, and at 10:20 as **Dana**. At 11:30:
+   Erin and Wes have 0 reminders; Dana has exactly 2 (10:00, 10:15); Coach – U10 Blue "Not yet
+   confirmed" dropped Family D at 10:20. (US7 #3)
+6. **S5, AC-5.** Move U10 Blue vs U10 Red to Field 7 at 08:30; advance to 09:40; move it to
+   Field 9. Advance to 11:30. Expect: every reminder belongs to the second notice and names
+   Field 9; none for the first notice. (US7 #5)
+7. **Large jump (AC-2).** The demo bar has only +1 / +5 min, so the single jump from 09:59 to
+   11:30 is checked by the REQ-21 unit test (`advanceClock(store, 91)`): the reminder times are
+   still exactly 10:00, 10:15, 10:30, 10:45. Manually, step 1 with presses of mixed size (+1, +5)
+   must give the same times.
 
 ## Last validated
 
@@ -179,6 +211,47 @@ Each check maps to spec scenarios. Expected results must match exactly.
   its kickoff as "Started", including a cancelled game, which then shows "FINAL – Cancelled" next
   to "Started". The code follows the spec as written.
 
+**2026-11-30** (A4-CR-2, Phase 11 tasks T075–T080):
+
+- Unit tests: **106 / 106 passed** at <http://localhost:8000/tests/> (in the
+  Claude desktop browser pane): the 92 untouched V2 tests unchanged, the 3 V2 tests that asserted
+  the replaced rule rewritten (T076), and 11 new REQ-21 tests covering AC-1…AC-5 and S1–S5,
+  including the single clock jump for AC-2 (T075). Before T077–T079, 12 of them failed as expected
+  (the 2 others only guard the unchanged behaviour before T).
+- Walkthrough O, parts 1–2 (S1), run by hand in the app with the publish form and **+5 min**:
+  17 recipients; at 10:05, 15 reminders, all stamped 10:00, parents only, Gus Gray "failed – No
+  phone on file", none to Xavier, Wes's reminder names only Emma E.; no call at or after 10:00. At
+  10:21 and 11:11 Mike's alert was under "Needs your confirmation (1)" with Confirm receipt and the
+  game tagged "Started"; one tap moved it to Earlier messages with "Receipt confirmed". At 11:11
+  every parent had exactly 10:00, 10:15, 10:30, 10:45 (60 reminders); the delivery log labels them
+  "Reminder after kickoff".
+- Audits: REQ-01…REQ-21 each appear in `app/src`; no network code.
+- Walkthrough O parts 3–7, the revised walkthrough L and the regression pass C, D, H, N: **all
+  passed** as scripted checks in the running app. A small console driver used the app's own
+  controls (persona picker, Open, publish form, +1 / +5 min, Confirm receipt; the same method as
+  the V2 validation) and read the rendered views and the delivery log:
+  - O3 (S2): 8 reminders at Sun 10:00, 4 each (10:00/15/30/45) by 11:30; Mike's alert (Mia) still
+    has Confirm receipt at 10:20 and 11:10; before T one 5-min text each to 8 parents and 2
+    coaches, no calls, no coach reminders.
+  - O4 (S3): 15 reminders at 10:00 although the game is not tagged "Started" (kickoff now 13:00).
+  - O5 (S4): Erin and Wes 0 reminders, Dana 10:00 and 10:15 only; Ray's "Not yet confirmed" list
+    dropped Family D at 10:20 (9 → 8).
+  - O6 (S5): 0 reminders for the superseded notice, 60 for the second, all naming Field 9; Mike
+    sees one Confirm receipt button (the superseded alert has none).
+  - O7: S1 with 50 mixed +1 / +5 presses gives every parent exactly 10:00, 10:15, 10:30, 10:45.
+  - L: at 08:40 admin and coach see "Started" with no publish or heads-up control; Mike's alert
+    keeps Confirm receipt; the only calls are at 08:32; after kickoff only reminder texts at 08:40,
+    08:55, 09:10, 09:25.
+  - C: 17 texts at 08:30 (incl. both coaches), no calls; after Mike confirms, 14 calls at 08:32
+    (none to Mike or a coach); Gus's text and call failed. D: "FINAL – Time changed: Sun 10:00 →
+    Sun 13:00", in-app + email only; after Pat confirms, 9 texts at +5 (both coaches, not Pat), no
+    calls. H: first notice superseded, its fallback and reminder escalations all cancelled; current
+    "FINAL – Cancelled". N: Wes's notice names only Emma E.; after he confirms, no call to Wes, a
+    call to Erin at 08:32, Erin still has 1 to confirm, Ray lists "Family E: Erin Evans (for
+    Eli E.)" and never Wes next to Eli; N4: no text to Olga or Omar, Omar's alert shows "Receipt
+    confirmed", Family O not listed for Coach U12 Red.
+- Still not validated (need real test users and timing): SC-001, SC-003, SC-004, as before.
+
 ## Success-criteria checks
 
 | SC | How to check |
@@ -190,3 +263,4 @@ Each check maps to spec scenarios. Expected results must match exactly.
 | SC-005 | Steps B1 and C1–C2 timestamps (initial records are `sent` at publish time) |
 | SC-006 | Steps B4, F3 and *(V2)* K2 |
 | SC-007 | Unit test "REQ-14 wording" plus a visual scan |
+| SC-008 *(A4-CR-2)* | Walkthrough O and the REQ-21 unit tests (AC-1…AC-5) |

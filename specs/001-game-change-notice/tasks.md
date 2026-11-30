@@ -13,12 +13,12 @@ description: "Task list for the Game Change Notice prototype"
 **Tests**: Included. The plan (research R-7) specifies browser-run unit tests for the domain rules.
 Within each story, write the tests first and confirm they fail before implementing.
 
-**Organization**: Tasks are grouped by user story (US1–US6 = spec User Stories 1–6).
+**Organization**: Tasks are grouped by user story (US1–US6 = spec User Stories 1–6; *(A4-CR-2)* US7 = spec User Story 7, Phase 11).
 
 ## Format: `[ID] [P?] [Story] Description`
 
 - **[P]**: Can run in parallel (different files, no dependency on unfinished tasks)
-- **[Story]**: User story the task belongs to (US1…US6)
+- **[Story]**: User story the task belongs to (US1…US7)
 
 ## Rules for every task (Constitution I, II, V, VI, VII)
 
@@ -465,3 +465,46 @@ T072 any time before T073; T073 after T065, T068 and T072 (old tests fail until 
 - [X] T072 Add the second unrestricted parent Olga Ortiz (email and phone on file, no restriction) to Family O in `app/src/data/seed.js`, and to the persona list if the list is not derived from the seed. Then check that existing tests counting U12 recipients or delivery records still pass, and update their counts where they changed per plan: research R-9, US6/AC6 (missing)
 - [X] T073 Update the remaining V1 tests that encode superseded rules: `app/tests/fixtures.js` (`changeType:'field'` → `moved`), every `changeType:'time'` / `'field'` input in `app/tests/delivery.test.js`, `app/tests/notices.test.js` and `app/tests/queries.test.js`, and the assertions that expect `delivered` at publish time (`app/tests/confirmations.test.js:84-85`, `app/tests/delivery.test.js:29`; they should expect `sent`, or advance +1 min first). Add a test for US6/AC6 with Omar and Olga (non-urgent U12 change; Olga confirms at +2 min; no text to either at +5 min; Family O confirmed) per Constitution IV, plan: Testing (contradicts)
 - [X] T074 V2 audits and validation: (a) run `grep -rn "REQ-" app/src` and confirm that REQ-01…REQ-20 each appear, and that the V2 changes carry REQ and CR comments; (b) rerun the scope and mock grep from T061; (c) rerun the privacy audit from T062, including Olga Ortiz and the Family E per-child status (Wes never shown with Eli); (d) open <http://localhost:8000/tests/> and confirm everything is green; (e) run quickstart walkthroughs A–N, then record the pass count and results under "Last validated" for V2 in `specs/001-game-change-notice/quickstart.md`; note any mismatch as a spec gap (Constitution I) per Constitution II, Constitution IV, plan: quickstart V2 (missing)
+
+---
+
+## Phase 11: A4-CR-2 — Reminders after kickoff (living change, REQ-21)
+
+**Purpose**: Implement spec User Story 7 / REQ-21 and the revised REQ-10, REQ-12, REQ-17 and
+REQ-20 (change of intent from Mike, A4-CR-2), as designed in plan.md "A4-CR-2 delta" and
+research R-17. Inside existing modules; the only new file is `app/tests/reminders.test.js`. New
+code and tests carry `// REQ-21 (A4-CR-2)`; test names cite the REQ, A4-CR-2 and the AC / scenario.
+
+**Earlier task details superseded by A4-CR-2** (the tasks stay checked as the V2 record; where
+they conflict, the Phase 11 task wins):
+
+| Earlier location | Earlier detail | Superseded by |
+|---|---|---|
+| T070 | `unconfirmed = !confirmed && current && !started`; `processDueEscalations` cancels **every** escalation due at or after kickoff; tests "the alert is not unconfirmed … no text or call after 08:40" | T078 (reminders exempt), T079 (alert stays unconfirmed), T076 (tests rewritten) |
+| T071 | started, unconfirmed alert under "Earlier messages" labelled "Game started – no confirmation needed", without Confirm receipt; Confirm receipt hidden for coaches on started games | T079 |
+| T074 (a) | REQ-01…REQ-20 | T080 (REQ-01…REQ-21) |
+
+**Phase 11 order**: T075 and T076 first (tests; confirm they fail for the right reason) → T077 →
+T078 (`log.js`, then `delivery.js`) → T079 (`queries.js`, `components.js`, views) → T080 last.
+T077 and T079's `components.js` edits touch the same file, so do them one after the other.
+
+### Tests for A4-CR-2 (write first, confirm they fail)
+
+- [X] T075 [US7] Create `app/tests/reminders.test.js` and register it in `app/tests/index.html`. Use the seed fixtures and a helper per scenario (each from `freshStore()`, Brenda publishes at Sat 08:30, verification "Parks Department" 08:20): S1 cancel U10 Blue vs U10 Red ("No game today; do not travel."), S2 move U12 Red vs U12 Gold to Field 7, S3 move the U10 kickoff to Sat 13:00, S4 = S1 + Erin confirms at 09:00 + Dana at 10:20, S5 move U10 to Field 7 at 08:30 then Field 9 at 09:40. A `reminders(store, noticeId)` helper returns non-report text records with trigger `reminder-after-kickoff`. One test per acceptance criterion:
+  - **AC-1** (S1, S2, S3): at T + 5 min, every parent unconfirmed at T has one reminder stamped exactly T (S1: 15, S2: 8, S3: 15 parents); a parent with no phone has `failed`; no reminder to a coach, an unaffected-team person or a parent confirmed before T; the pre-T texts and calls are the same as without REQ-21 (urgent text at 08:30, calls at 08:32 for S1).
+  - **AC-2** (S1, S2): at T + 90 min each unconfirmed parent has exactly 4 reminders at T, T+15, T+30, T+45 and none ≥ T+60; repeat with one jump `advanceClock` from T − 1 min to T + 90 min and assert the same times; before T, at most one text (and one call when urgent) per parent per notice.
+  - **AC-3** (S4): Erin and Wes have 0 reminders; Dana exactly 2 (10:00, 10:15) and none after 10:20; Dana's 10:20 confirmation returns `ok` and `noticeStatus(...).notConfirmed` for Ray no longer lists Family D.
+  - **AC-4** (S1 Mike/Max, S2 Mike/Mia): at T + 20 and T + 70 min, Mike's alert from `alertsFor` has `unconfirmed: true` and `started: true`; the rendered parent view lists it under "Needs your confirmation" with a "Confirm receipt" button and without "no confirmation needed"; after `confirmReceipt` it is no longer unconfirmed; a superseded or confirmed alert never renders the button.
+  - **AC-5** (S5, S1): S5 at T + 90 min: every reminder has `messageId` of the second notice and contains "Field 9"; 0 for the first notice. S1 at T + 90 min: every reminder starts with "Reminder:" and contains "The game will not take place."; every reminder to Wes Evans names "Emma E." and not "Eli"; Xavier Bell has none.
+  Run the page and confirm these tests fail (no reminders exist yet; alerts stop at kickoff) per REQ-21, US7/AC1–AC5, SC-008 (missing)
+- [X] T076 [US5, US7] Rewrite (do not delete) the three V2 tests that assert the replaced rule, keeping their REQ prefix and adding "A4-CR-2": in `app/tests/queries.test.js`, "REQ-20 / REQ-15 (CR-6, US5 #4) after kickoff Mike still sees the game, tagged started…" → the game is still listed with `started`, `g.unconfirmedAlerts.length === 1`, the alert has `started: true`, `unconfirmed: true`, `confirmed: false`; "REQ-10 / REQ-11 / REQ-20 (CR-6) calls due before kickoff are sent; nothing is sent at or after kickoff" → calls at 08:32 only and no call at or after kickoff (both the 08:40 and the 08:31 case), and the only texts at or after kickoff are `reminder-after-kickoff` texts at T, T+15, T+30, T+45 (fallback escalations due at or after kickoff are still cancelled); in `app/tests/wording.test.js`, "REQ-20 (CR-6, US1 #13, US5 #4) admin, coach and parent views show "Started"…" → every view still shows "Started", Mike's view shows "Needs your confirmation (1)" and "Confirm receipt", and does not contain "no confirmation needed". Confirm the three fail against the current code per REQ-20, REQ-12, REQ-21, US5/AC4 (contradicts)
+
+### Implementation for A4-CR-2
+
+- [X] T077 [US7] Add the trigger: in `app/src/domain/log.js` add `reminder-after-kickoff` to `TRIGGERS`; in `app/src/ui/components.js` add `'reminder-after-kickoff': 'Reminder after kickoff'` to `TRIGGER_TEXT` per REQ-21, contracts/ui-views.md Delivery log (missing)
+- [X] T078 [US7] Schedule and send the reminders in `app/src/domain/delivery.js` (research R-17): add `riskTime(notice)` = `min(old.kickoff, new.kickoff ?? old.kickoff)` (export it; optionally reuse it for `urgent` in `notices.js` so both rules share one definition), `REMINDER_INTERVAL = 15 min`, `REMINDER_COUNT = 4`; give `schedule()` a `kind` argument and store it on the escalation (`fallback` for the existing 5-min text and 2-min call); in `dispatchFinalNotice()`, for every recipient whose role is `parent`, schedule `REMINDER_COUNT` text escalations with `kind: 'reminder'` and `dueAt = riskTime + k · REMINDER_INTERVAL`; in `processDueEscalations()`, apply the "`dueAt` ≥ current kickoff → cancel" rule only to `kind: 'fallback'`, and send a due reminder with trigger `reminder-after-kickoff` and content `'Reminder: ' + renderNoticeContent(...)`, stamped `dueAt`. Superseded and confirmed cases stay on the existing cancel paths (no change to `confirmReceipt` or `publishChange`). Update the file's header comment (REQ-21; REQ-10/REQ-20 wording) per REQ-21, REQ-10, REQ-11, REQ-17, REQ-20, US7/AC1–AC3, AC5 (missing)
+- [X] T079 [US5, US7] Keep the alert actionable after kickoff: in `app/src/domain/queries.js` `finalAlertsFor`, set `unconfirmed = n.state === 'current' && !confirmed` (keep `started` on the alert for the tag) and update the header comment; in `app/src/ui/components.js` `alertCard`, remove the "Game started – no confirmation needed" badge (and its comment); update the header comments of `app/src/ui/parentView.js` and `app/src/ui/coachView.js` (REQ-20 no longer means "no confirmation"; coaches can confirm after kickoff but get no reminders). No layout change: the parent view already lists `unconfirmed` alerts under "Needs your confirmation" per REQ-12, REQ-20, REQ-21, US5/AC4, US7/AC4 (contradicts)
+
+### Validation
+
+- [X] T080 A4-CR-2 audits and validation: (a) `grep -rn "REQ-21" app/src app/tests` shows the new code and tests, and REQ-01…REQ-21 each appear in `app/src`; (b) rerun the scope and mock grep from T061 (no network code); (c) privacy audit for reminders: after S1 and S5 to T + 90 min, no reminder to Xavier, no "Eli" in any record to Wes, children shown as first name + initial only; (d) open <http://localhost:8000/tests/> and confirm all tests pass: the 92 untouched V2 tests unchanged, the 3 rewritten (T076) and the new REQ-21 tests (T075). If any other existing test fails, find out why before changing it: only tests that assert the replaced rule may change; (e) run quickstart walkthroughs L and O by hand (and a quick regression pass of C, D, H, N), then add an "A4-CR-2" entry under "Last validated" in `specs/001-game-change-notice/quickstart.md` with the test count and results; note any mismatch as a spec gap (Constitution I) per Constitution II, Constitution IV, SC-008, plan: Testing (missing)

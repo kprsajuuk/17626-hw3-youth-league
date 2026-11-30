@@ -6,7 +6,11 @@
 // REQ-10: text if no confirmation within 5 min, or at once when the change is urgent.
 // REQ-11: urgent changes also place a call to each parent still unconfirmed after 2 min
 //         (Clarifications 2026-11-16, OQ-2). V2 (CR-8): escalation stops per recipient once every
-//         child named in their notice is confirmed. V2 (CR-6, REQ-20): nothing is due at or after kickoff.
+//         child named in their notice is confirmed. V2 (CR-6, REQ-20): no fallback text or call is
+//         sent at or after kickoff.
+// REQ-21 (A4-CR-2, research R-17): each parent recipient also gets reminder texts at the notice's
+//         risk time T and every 15 min after it (T, T+15, T+30, T+45), until their children are
+//         confirmed or the notice is superseded. Coaches and heads-ups never get reminders.
 // REQ-13 (V2, CR-7): dispatch records "sent"; one simulated minute later a "delivered" report.
 
 import { appendDelivery } from './log.js';
@@ -77,11 +81,22 @@ export function deliver(store, message, recipient, channel, trigger, content, at
 export const TEXT_DELAY = 5 * 60 * 1000; // REQ-10 (OQ-1: 5 minutes)
 export const CALL_DELAY = 2 * 60 * 1000; // REQ-11 (OQ-2: 2 minutes, team assumption)
 
-function schedule(store, notice, personId, channel, dueAt) {
-  store.state.escalations.push({ id: nextId(store, 'esc'), noticeId: notice.id, personId, channel, dueAt, state: 'pending' });
+export const REMINDER_INTERVAL = 15 * 60 * 1000; // REQ-21 (A4-CR-2, OQ-10: team assumption)
+export const REMINDER_COUNT = 4; // REQ-21: T, T+15, T+30, T+45, so none at or after T + 60 min
+export const REMINDER_PREFIX = 'Reminder:';
+
+// REQ-21 (A4-CR-2): risk time T = the sooner of the kickoff before and after this notice (for a
+// cancellation, the kickoff before it). Same "sooner kickoff" as the urgency rule (REQ-10).
+export function riskTime(notice) {
+  return Math.min(notice.old.kickoff, notice.new.kickoff ?? notice.old.kickoff);
 }
 
-// REQ-09, REQ-16, REQ-07, REQ-08, REQ-17, REQ-10, REQ-11
+// kind: 'fallback' = REQ-10 / REQ-11 text or call; 'reminder' = REQ-21 post-kickoff reminder.
+function schedule(store, notice, personId, channel, dueAt, kind = 'fallback') {
+  store.state.escalations.push({ id: nextId(store, 'esc'), noticeId: notice.id, personId, channel, dueAt, kind, state: 'pending' });
+}
+
+// REQ-09, REQ-16, REQ-07, REQ-08, REQ-17, REQ-10, REQ-11, REQ-21
 export function dispatchFinalNotice(store, notice) {
   const recipients = resolveRecipients(store, notice.gameId, { kind: 'final' });
   notice.recipients = recipients;
@@ -95,6 +110,11 @@ export function dispatchFinalNotice(store, notice) {
       if (people[r.personId].role === 'parent') schedule(store, notice, r.personId, 'call', notice.publishedAt + CALL_DELAY); // REQ-11
     } else {
       schedule(store, notice, r.personId, 'text', notice.publishedAt + TEXT_DELAY); // REQ-10
+    }
+    // REQ-21 (A4-CR-2): parents only; the four due times bound the window by construction.
+    if (people[r.personId].role === 'parent') {
+      const T = riskTime(notice);
+      for (let k = 0; k < REMINDER_COUNT; k += 1) schedule(store, notice, r.personId, 'text', T + k * REMINDER_INTERVAL, 'reminder');
     }
   }
   return recipients;
@@ -110,16 +130,24 @@ export function processDueEscalations(store) {
   let sent = 0;
   for (const e of due) {
     const notice = notices[e.noticeId];
-    // REQ-20 (CR-6): nothing is sent once the game has started. Compared with `dueAt`, not "now",
-    // so a large clock jump still sends what fell due before kickoff, with its own time.
+    // REQ-20 (CR-6): no fallback text or call once the game has started. Compared with `dueAt`,
+    // not "now", so a large clock jump still sends what fell due before kickoff, with its own time.
+    // REQ-21 (A4-CR-2): reminders are exempt; they are meant for after kickoff.
     const kickoff = currentDetails(store, store.state.games[notice.gameId]).kickoff;
-    if (notice.state !== 'current' || isConfirmedFor(store, notice, e.personId) || e.dueAt >= kickoff) {
+    const isReminder = e.kind === 'reminder';
+    if (notice.state !== 'current' || isConfirmedFor(store, notice, e.personId) || (!isReminder && e.dueAt >= kickoff)) {
       e.state = 'cancelled';
       continue;
     }
     const r = notice.recipients.find((x) => x.personId === e.personId);
-    const trigger = e.channel === 'call' ? 'no-confirmation-2min' : 'no-confirmation-5min';
-    deliver(store, notice, r, e.channel, trigger, renderNoticeContent(store, notice, r), e.dueAt);
+    const content = renderNoticeContent(store, notice, r);
+    if (isReminder) {
+      // REQ-21, REQ-08, REQ-18: the current notice for this parent only, prefixed "Reminder:".
+      deliver(store, notice, r, 'text', 'reminder-after-kickoff', `${REMINDER_PREFIX} ${content}`, e.dueAt);
+    } else {
+      const trigger = e.channel === 'call' ? 'no-confirmation-2min' : 'no-confirmation-5min';
+      deliver(store, notice, r, e.channel, trigger, content, e.dueAt);
+    }
     e.state = 'sent';
     sent += 1;
   }

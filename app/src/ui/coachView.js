@@ -1,7 +1,8 @@
 // Coach view. REQ-02 (no publish controls; status is read-only for coaches), REQ-12 (coach
 // confirms receipt of own alerts), REQ-13 (notice status for own team), Constitution VI
 // (team-scoped delivery log), REQ-05 (UNCONFIRMED heads-up to the coach's own team, CF-1; V2 CR-1:
-// only while no FINAL notice exists), REQ-20 (started games: no heads-up, no confirmation).
+// only while no FINAL notice exists), REQ-20 (started games: no heads-up). REQ-12 / REQ-21
+// (A4-CR-2): coaches can still confirm receipt after kickoff, but get no reminders.
 
 import { el, gameCard, gameDetail, noticeStatusTable, deliveryLogTable, alertCard } from './components.js';
 import { gameStatus, whereWhen, sendHeadsUp } from '../domain/notices.js';

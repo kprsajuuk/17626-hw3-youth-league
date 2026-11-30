@@ -1,5 +1,6 @@
 // Shared DOM helpers. REQ-05 (distinct FINAL / UNCONFIRMED / Superseded badges with text),
-// REQ-20 (V2, CR-6: "Started" tag next to the official status),
+// REQ-20 (V2, CR-6: "Started" tag next to the official status; A4-CR-2: an unconfirmed alert keeps
+// its Confirm receipt button after kickoff, REQ-12 / REQ-21),
 // REQ-03 / REQ-04 (game detail), REQ-06 / REQ-13 (delivery log, notice status), REQ-12 (alerts).
 
 import { gameStatus, noticeHistory, whereWhen, noticeLabel } from '../domain/notices.js';
@@ -145,6 +146,7 @@ const TRIGGER_TEXT = {
   'no-confirmation-5min': 'No confirmation after 5 min',
   'no-confirmation-2min': 'No confirmation after 2 min',
   'delivery-report': 'Delivery report', // REQ-13 (V2, CR-7)
+  'reminder-after-kickoff': 'Reminder after kickoff', // REQ-21 (A4-CR-2)
 };
 
 // REQ-06, REQ-09, REQ-13, Constitution VI: simulated deliveries are visible.
@@ -181,8 +183,6 @@ export function alertCard(alert, onConfirm) {
       alert.superseded ? statusBadge('superseded', 'Superseded by a newer FINAL notice') : statusBadge('final'),
       el('strong', {}, alert.label),
       el('span', { class: 'muted' }, alert.game),
-      alert.confirmed && !alert.superseded ? statusBadge('ok', 'Receipt confirmed') : null,
-      // REQ-20 (CR-6): an unconfirmed alert of a started game needs no confirmation any more.
-      alert.started && !alert.confirmed && !alert.superseded ? statusBadge('started', 'Game started – no confirmation needed') : null),
+      alert.confirmed && !alert.superseded ? statusBadge('ok', 'Receipt confirmed') : null),
     el('p', { class: 'small muted' }, alert.content));
 }

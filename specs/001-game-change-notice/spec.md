@@ -4,11 +4,18 @@
 
 **Created**: 2026-11-16
 
-**Status**: Draft (V2)
+**Status**: Draft (V2 + A4 living change A4-CR-2)
 
 **Revised**: 2026-11-17 (V2), from the V1 evaluation (`docs/evaluation/v1/team-summary.md`,
 OBS-1…OBS-11) as specified in `docs/v2-change-request.md` (CR-1…CR-9). Every new or changed item
 is marked **(V2)**.
+
+**Revised**: 2026-11-30 (A4, living spec), for change request **A4-CR-2** from Mike (reminders
+after kickoff for parents who have not confirmed a cancellation or move). Change of intent: the V2
+rule that every text and call stops at kickoff, and that an unconfirmed alert leaves "Needs your
+confirmation" once the game has started, is replaced by REQ-21. Every new or changed item is marked
+**(A4-CR-2)**. *Note*: "A4-CR-2" is unrelated to the V2 change request "CR-2" (cancellation is
+final).
 
 **Input**: User description: "Game Change Notice — when a youth soccer game is cancelled or moved,
 the league administrator verifies and publishes one official status, the right families (and only
@@ -56,6 +63,19 @@ children in the league).
   (D-7). *(V2, CR-2 option B; confirm with Brenda, OQ-5)*
 - Q: Can one notice move both the field and the time? (OBS-7) → A: Yes; "moved" may change the
   field, the time, or both. *(V2, CR-5)*
+
+### Session 2026-11-30 (A4, change request A4-CR-2)
+
+- Q: What should happen when a parent still has not confirmed a FINAL cancellation or move when
+  the game's kickoff time comes? (Mike: "that is exactly when I need the reminder most") → A: Keep
+  reminding them by simulated text from the **risk time** (the sooner of the kickoff before and
+  after the notice; for a cancellation, the kickoff before it), every 15 minutes, until their
+  children in that notice are confirmed or 60 minutes have passed (at most 4 reminders), and keep
+  the alert under "Needs your confirmation" until confirmed. *(A4-CR-2, REQ-21; replaces the V2
+  post-kickoff part of REQ-20)*
+- Q: Who gets these reminders, and on which channel? → A: Parents only, for FINAL notices only,
+  by text only (no extra calls, no coach reminders, heads-ups never escalate). The 15-minute
+  interval and 60-minute window are team decisions (OQ-10). *(A4-CR-2)*
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -253,10 +273,12 @@ appear with correct status labels after changes are published.
    that game shows its original schedule as the current status.
 3. **[REQ-15, REQ-08]** **Given** parent X is restricted for child B1, **When** X opens the parent
    view, **Then** no game, schedule or detail for B1 appears.
-4. **[REQ-20, REQ-15]** *(V2, CR-6)* **Given** the demo clock is past the kickoff of U10 Blue vs
-   U10 Red and Mike has not confirmed its FINAL notice, **When** Mike opens his view, **Then** the
-   game is still listed, tagged "Started"; the alert is no longer under "Needs your confirmation";
-   and no further text or call is sent.
+4. **[REQ-20, REQ-15, REQ-21]** *(V2, CR-6; revised A4-CR-2)* **Given** the demo clock is past the
+   kickoff of U10 Blue vs U10 Red and Mike has not confirmed its FINAL notice, **When** Mike opens
+   his view, **Then** the game is still listed, tagged "Started"; the alert is still under "Needs
+   your confirmation" with its "Confirm receipt" button, and the text "no confirmation needed" does
+   not appear for it; no further call is sent, and texts are limited to the post-kickoff reminders
+   of REQ-21.
 
 ---
 
@@ -305,12 +327,71 @@ pass 5 minutes; check which texts and calls appear in the delivery log.
 
 ---
 
+### User Story 7 - Parents who never confirmed keep being reminded around game time (Priority: P2) *(A4-CR-2)*
+
+A parent on shift who missed a cancellation or move may have a sitter take the children to an empty
+or wrong field. The family that never confirmed is the one most likely to make that mistake, and
+the danger peaks around kickoff. So while a parent still has an unconfirmed child in a FINAL notice,
+the app keeps texting a reminder from the game's risk time, every 15 minutes, for up to 60 minutes,
+and keeps the alert actionable. (G-28, G-30, G-34, G-85; obstacle O-1; change request A4-CR-2 from
+Mike)
+
+**Why this priority**: It addresses a child-safety risk (a child left at a cancelled or moved field
+with no adult). It builds on Stories 2 and 6 and is bounded so that notification noise (G-85) does
+not grow outside the reminder window.
+
+**Independent Test**: Reset the demo, publish one of the scenarios S1–S5 below as Brenda at
+Sat 08:30 (verified with "Parks Department" at 08:20), advance the demo clock with "+5 min", and
+read the administrator's delivery log and Mike's parent view; the same scenarios run as unit tests
+on `/tests/`.
+
+Scenarios used below (each starts from "Reset demo"; nobody confirms unless stated):
+
+| Scenario | Change | Risk time T |
+|---|---|---|
+| **S1** urgent cancellation | Cancel U10 Blue vs U10 Red (Sat 10:00, Field 3); instruction "No game today; do not travel." 15 parents notified. | Sat 10:00 |
+| **S2** non-urgent move | Move U12 Red vs U12 Gold (Sun 10:00, Field 5) to Field 7. 8 parents notified. | Sun 10:00 |
+| **S3** time move to later | Move U10 Blue vs U10 Red from Sat 10:00 to Sat 13:00 (field unchanged). | Sat 10:00 |
+| **S4** confirmations | As S1; Erin Evans confirms at 09:00, Dana Diaz confirms at 10:20. | Sat 10:00 |
+| **S5** changed twice | Move U10 Blue vs U10 Red to Field 7 at 08:30, then to Field 9 at 09:40. | Sat 10:00 (both notices) |
+
+**Acceptance Scenarios**:
+
+1. **[REQ-21]** *(AC-1)* **Given** S1, S2 or S3, **When** the demo clock reaches T + 5 min,
+   **Then** every parent unconfirmed at T has a "Reminder after kickoff" text record stamped exactly
+   at T (S1: 15 of 15, S2: 8 of 8, S3: 15 of 15); a parent with no phone on file has a "failed"
+   record instead of "sent"; no coach, no parent confirmed before T, no unaffected-team parent and
+   no restricted parent (about the restricted child) gets one; the texts and calls already due
+   before T are unchanged.
+2. **[REQ-21]** *(AC-2)* **Given** S1 or S2, **When** the demo clock reaches T + 90 min (in 5-minute
+   steps, or in one jump from T − 1 min), **Then** every unconfirmed parent has exactly 4 reminders,
+   stamped T, T + 15, T + 30 and T + 45, and none at or after T + 60.
+3. **[REQ-21, REQ-10]** *(AC-3)* **Given** S4, **When** the demo clock reaches T + 90 min, **Then**
+   Erin and Wes have 0 reminders (Erin's 09:00 confirmation covers Eli and Emma, so Wes is
+   confirmed too); Dana has exactly 2 reminders (T and T + 15) and none after her 10:20
+   confirmation, which is accepted and counted; the coach's and administrator's "Not yet confirmed"
+   lists update when Dana confirms.
+4. **[REQ-21, REQ-12, REQ-14]** *(AC-4)* **Given** S1 (Mike, child Max) or S2 (Mike, child Mia),
+   **When** the demo clock is at T + 20 min and at T + 70 min and Mike opens his view, **Then** the
+   alert is under "Needs your confirmation" with a "Confirm receipt" button, "no confirmation
+   needed" does not appear for it, and one tap on "Confirm receipt" confirms it and moves it out of
+   "Needs your confirmation". The game stays listed and tagged "Started" (REQ-20). A confirmed alert
+   or an alert for a superseded notice never shows a "Confirm receipt" button.
+5. **[REQ-21, REQ-04, REQ-08]** *(AC-5)* **Given** S5, **When** the demo clock reaches T + 90 min,
+   **Then** every reminder belongs to the second notice and names Field 9, and the first
+   (superseded) notice has 0 reminders. **Given** S1 at T + 90 min, **Then** every reminder starts
+   with "Reminder:" and contains "The game will not take place."; every reminder to Wes Evans names
+   only Emma E.; Xavier Bell receives none.
+
+---
+
 ### Edge Cases
 
 - **Two changes to the same game before families confirm the first**: only the latest change is
   current; earlier notices are marked superseded. Confirmations of an earlier notice do not count
   for the latest; pending escalations for the superseded notice are cancelled and the escalation
-  clock restarts for the new notice. (REQ-04, REQ-10, REQ-17)
+  clock restarts for the new notice. *(A4-CR-2)* This includes post-kickoff reminders: only the
+  current notice is ever reminded about. (REQ-04, REQ-10, REQ-17, REQ-21)
 - **Heads-up with no final decision**: the heads-up stays UNCONFIRMED and the official status is
   unchanged. Withdrawing a published change is out of scope (G-13 is tacit). (REQ-05)
 - **(V2) Heads-up after a FINAL notice**: not allowed; once a FINAL notice exists the change is no
@@ -331,8 +412,19 @@ pass 5 minutes; check which texts and calls appear in the delivery log.
 - **Time move that brings kickoff within 2 hours**: urgency is judged on whichever of the original
   or new kickoff is sooner. (REQ-10, REQ-11)
 - **Game whose kickoff has already passed**: no change or heads-up can be published for it.
-  *(V2)* Every view tags it "Started"; parents still see it until the end of that day; its
-  unconfirmed alerts stop asking for confirmation and stop escalating. (REQ-20, OBS-8)
+  *(V2)* Every view tags it "Started"; parents still see it until the end of that day.
+  *(A4-CR-2)* Its unconfirmed alerts keep asking for confirmation, and unconfirmed parents get the
+  post-kickoff reminders of REQ-21; no call is placed at or after kickoff. (REQ-20, REQ-21, OBS-8)
+- **(A4-CR-2) Time move to a later kickoff**: the risk time is the sooner (original) kickoff, so
+  reminders start then, even though the game is not tagged "Started" until the new kickoff.
+  (REQ-21, REQ-20)
+- **(A4-CR-2) Parent confirms during the reminder window**: the confirmation is accepted and
+  counted (per child), and no further reminder follows it. (REQ-21, REQ-10, REQ-13)
+- **(A4-CR-2) Parent with no phone on file**: each due reminder is recorded as a "failed" text, as
+  for every other text, and the parent stays on the not-confirmed list. (REQ-21, REQ-13)
+- **(A4-CR-2) Large jump of the demo clock**: reminders are stamped with their due times
+  (T, T + 15, T + 30, T + 45), not the time the clock was advanced to; none is due at or after
+  T + 60. (REQ-21, REQ-19)
 
 ## Requirements *(mandatory)*
 
@@ -387,17 +479,20 @@ the interview evidence. `D-x` entries are domain properties from the goal model.
   pending texts and calls stop once every child named in that parent's notice is confirmed (by them
   or by another parent notified about the same child). A confirmation by a parent who is
   restricted for a child (REQ-08) never counts for that child. If the change is urgent (original or
-  new kickoff within 2 hours of publishing), the text MUST be sent immediately. No text or call is
-  sent once the game has started (REQ-20). *Goals*: G-28, G-30 (CF-3), G-33, D-4. *Evidence*:
+  new kickoff within 2 hours of publishing), the text MUST be sent immediately. *(A4-CR-2)* Texts
+  and calls under REQ-10 and REQ-11 that fall due at or after kickoff are not sent; the only texts
+  after that point are the post-kickoff reminders of REQ-21. *Goals*: G-28, G-30 (CF-3), G-33, D-4. *Evidence*:
   YG:M73, YH:M23; V1 evaluation OBS-10, OBS-11. *Assumption*: the per-child rule (OQ-8) and texts to
   coaches (OQ-9) are team decisions.
 - **REQ-11**: For urgent changes, a simulated phone call MUST be placed to each recipient parent
   who has not confirmed receipt within 2 minutes of publishing *(V2: "confirmed" per child, as in
   REQ-10; no call once the game has started, REQ-20)*. Non-urgent changes MUST NOT trigger a call. *Goals*: G-31, G-85. *Evidence*: YH:M23, YH:M67. *Assumption*: the 2-minute delay is a
   team decision (Clarifications 2026-11-16), not stakeholder-stated.
-- **REQ-12**: A recipient MUST be able to confirm receipt of a notice. Until they do, the alert MUST
-  stay prominently visible in their view *(V2)* unless the game has started (REQ-20). *Goals*:
-  G-34, G-35. *Evidence*: YG:M73, LN:M11.
+- **REQ-12** *(revised A4-CR-2)*: A recipient MUST be able to confirm receipt of a notice, also
+  after the game has started. Until they do, the alert MUST stay prominently visible in their view
+  (under "Needs your confirmation", with its "Confirm receipt" button), whether or not the game has
+  started (REQ-21). A confirmed alert or an alert for a superseded notice MUST NOT show a "Confirm
+  receipt" button. *Goals*: G-34, G-35. *Evidence*: YG:M73, LN:M11; A4-CR-2 (Mike).
 - **REQ-13**: The coach (for their team) and the administrator (for all affected teams) MUST see
   per-recipient delivery status (sent / delivered / failed, per channel) and receipt-confirmation
   status, plus a list of families who have not confirmed receipt. *(V2, CR-8)* A family stays on
@@ -415,7 +510,9 @@ the interview evidence. `D-x` entries are domain properties from the goal model.
   *Goals*: G-80. *Evidence*: YG:R47.
 - **REQ-17**: Only final game-change notices MAY be treated as urgent (heads-ups never trigger
   urgent escalation). A parent MUST receive one notice per change per channel, even if several of
-  their children are on the affected team(s), and that notice names each affected child. A final
+  their children are on the affected team(s), and that notice names each affected child.
+  *(A4-CR-2)* The only exception is the bounded post-kickoff reminder texts of REQ-21, inside the
+  reminder window; outside it, the one-notice rule holds without exception. A final
   notice MUST replace the heads-up in the parent's view instead of adding a second current alert.
   *Goals*: G-82, G-83, G-85. *Evidence*: YG:M77, YG:M84, YG:M116.
 - **REQ-18** *(Assumption — no direct interview evidence; derived from Constitution Principle VII)*:
@@ -425,12 +522,42 @@ the interview evidence. `D-x` entries are domain properties from the goal model.
   presenter switch between administrator, coach and parent personas, and advance simulated time so
   that the 5-minute escalation can be shown. Role permissions (REQ-02, REQ-05) MUST still be
   enforced for the active persona. *Goals*: none (enables evaluation of REQ-02, REQ-10).
-- **REQ-20** *(new in V2, CR-6; assumption from V1 evaluation)*: Once a game's current kickoff time
-  has passed, every view that lists the game MUST tag it "Started", and its publish and heads-up
-  controls MUST NOT be offered. A parent's view MUST keep showing a started game, tagged "Started",
-  until the end of that day. Unconfirmed FINAL alerts for a started game MUST move out of "Needs
-  your confirmation" and MUST NOT trigger further texts or calls. *Goals*: G-11, G-02, G-39, G-85.
-  *Evidence*: none — assumption from V1 evaluation (OBS-8; OQ-7).
+- **REQ-20** *(new in V2, CR-6; assumption from V1 evaluation; revised A4-CR-2)*: Once a game's
+  current kickoff time has passed, every view that lists the game MUST tag it "Started", and its
+  publish and heads-up controls MUST NOT be offered. A parent's view MUST keep showing a started
+  game, tagged "Started", until the end of that day. *(A4-CR-2)* Unconfirmed FINAL alerts for a
+  started game MUST stay under "Needs your confirmation" (REQ-12, REQ-21); no call is placed, and
+  the only texts are the post-kickoff reminders of REQ-21. *(The V2 rule that such alerts move out
+  of "Needs your confirmation" and that every text stops at kickoff is withdrawn.)* *Goals*: G-11,
+  G-02, G-39, G-85. *Evidence*: none for the "Started" tag — assumption from V1 evaluation (OBS-8;
+  OQ-7); A4-CR-2 (Mike) for the alert behaviour.
+- **REQ-21** *(new, A4-CR-2; change of intent; safety)*: WHEN a FINAL notice cancels or moves a
+  game, AND a parent named in that notice still has an unconfirmed child when the game's **risk
+  time** is reached, THE SYSTEM SHALL send that parent a simulated text reminder at the risk time
+  and every 15 minutes after it, until the parent's children in that notice are confirmed or
+  60 minutes have passed since the risk time, whichever comes first, AND SHALL keep that parent's
+  alert under "Needs your confirmation", with its "Confirm receipt" button, until the children are
+  confirmed.
+  - **Risk time (T)**: the sooner of the game's kickoff before this notice and its kickoff after
+    this notice; for a cancellation, the kickoff before the notice (the same "sooner kickoff" used
+    for urgency, REQ-10).
+  - **Reminder window**: from T up to, but not including, T + 60 minutes. Reminders fall due at
+    T, T + 15, T + 30 and T + 45, so at most 4 per parent per notice. Each is stamped with its due
+    time, even if the demo clock jumps past it (REQ-19).
+  - **Confirmed**: per child, as in REQ-10. A restricted parent never counts for, and is never
+    reminded about, the restricted child (REQ-08). A confirmation during the window is accepted and
+    stops all later reminders to every parent whose children are then all confirmed.
+  - **Reminder record**: a text delivery record with trigger "Reminder after kickoff", stamped with
+    its due time, whose content is the current notice for that parent (only the children that
+    parent may see, first name and last initial, REQ-18) prefixed with "Reminder:". A parent with no
+    phone on file gets a "failed" record, as for every other text (REQ-13).
+  - **Scope**: parents only (no coach reminders), FINAL notices only (heads-ups never escalate,
+    REQ-17), texts only (no extra calls, REQ-11). A newer notice for the same game cancels every
+    pending reminder of the earlier one (REQ-04). Before T, notification is unchanged (REQ-10,
+    REQ-11); after the window, nothing more is sent.
+  *Goals*: G-28, G-30, G-34, G-85 (bounded), D-4. *Evidence*: A4-CR-2 (Mike: "that is exactly when
+  I need the reminder most"). *Assumption*: the 15-minute interval, the 60-minute window and the
+  risk-time definition are team decisions (OQ-10).
 
 ### Key Entities
 
@@ -453,6 +580,10 @@ the interview evidence. `D-x` entries are domain properties from the goal model.
   superseded.
 - **Delivery Record**: one simulated delivery of a notice or heads-up to one recipient on one
   channel (in-app, email, text, call), with status (sent, delivered, failed *(V2)*) and timestamp.
+  *(A4-CR-2)* Each record has a trigger (e.g. initial, fallback text, urgent text, call, "Reminder
+  after kickoff"); a post-kickoff reminder is a text record stamped with its due time.
+- **Risk time** *(A4-CR-2)*: per FINAL notice, the sooner of the game's kickoff before and after
+  the notice (for a cancellation, the kickoff before it); starts the reminder window of REQ-21.
 - **Receipt Confirmation**: a recipient's confirmation that they received a specific notice, with
   time.
 - **Activity Log Entry**: an uneditable record of a publish, heads-up or notice with author, time
@@ -476,8 +607,16 @@ the interview evidence. `D-x` entries are domain properties from the goal model.
   entry for every recipient parent still unconfirmed 2 minutes later.
 - **SC-006**: 0 duplicate notices per parent per change per channel in all test scenarios.
   *(V2)* Counted on dispatched messages; delivery-report records (simulated delivery, CR-7) are
-  status updates, not notices.
+  status updates, not notices. *(A4-CR-2)* Post-kickoff reminders inside the reminder window
+  (REQ-21) are not counted as duplicates; outside the window the count stays 0.
 - **SC-007**: No acknowledgment text anywhere in the prototype claims a notice was "read" or "seen".
+- **SC-008** *(A4-CR-2)*: In scenarios S1–S5 (User Story 7), 100% of parents unconfirmed at the risk
+  time T get a reminder stamped at T (minimum: by T + 5 min); with nobody confirming, each gets
+  exactly 4 reminders at T, T + 15, T + 30, T + 45 (minimum: at least 2, at most 4, gaps of at least
+  10 minutes) and none at or after T + 60; 0 reminders follow a confirmation; 0 reminders for a
+  superseded notice, to a coach, to an unaffected team, or to a restricted parent about the
+  restricted child; and an unconfirmed parent's alert has a "Confirm receipt" button at T + 20 and
+  T + 70 min.
 
 ## Assumptions
 
@@ -512,6 +651,10 @@ the interview evidence. `D-x` entries are domain properties from the goal model.
 - Changes and heads-ups cannot be published for a game whose kickoff has already passed.
   *(V2)* "Started" is the only post-kickoff state; the mock data has no game duration, so there is
   no "Finished" state (REQ-20).
+- *(A4-CR-2)* Post-kickoff reminders (REQ-21) use a 15-minute interval and a 60-minute window from
+  the risk time (at most 4 texts per parent per notice). Mike asked to keep being reminded; the
+  interval, the window, the stop condition and "texts only, no calls" are the team's
+  interpretation, chosen to bound the extra contact against G-85 (OQ-10).
 - *(V2, CR-2)* An official cancellation is final (D-7). Option A, a "Reinstated" notice, was
   considered and not chosen because G-13 has no interview evidence; the risk that the city
   reverses a decision (D-1) is accepted (OQ-5).
@@ -529,6 +672,7 @@ the interview evidence. `D-x` entries are domain properties from the goal model.
 | CF-3 | Text with every notice (G-29) vs. avoid duplicate notifications (G-85) | Compromise | G-29: text with every notice | Text as fallback after 5 min, or immediate when urgent (REQ-10, REQ-17). *(V2)* **Urgent case unresolved:** for urgent changes every channel still fires at once, plus a call (OBS-3); kept as is until Mike answers OQ-6. |
 | *(V2)* CR-2 | Reinstating a cancelled game (G-13, D-1) vs. an unambiguous "cancelled" for families (G-21) | Cancellation is final (D-7) | Option A: a "Reinstated – the game is ON" notice | REQ-03; G-13 stays tacit and out of scope; revisit if Brenda confirms reinstatement happens (OQ-5) |
 | *(V2)* CR-8 | Family-level confirmation (Clarification 2026-11-16) vs. court-order restriction (REQ-08, D-4) | Confirmation counted per child | A restricted parent's confirmation never counts (ignores a valid confirmation for an unrestricted child) | REQ-10, REQ-13 (OQ-8) |
+| *(A4-CR-2)* | Child safety around kickoff (G-21, G-28, O-1) vs. avoid duplicate notifications (G-85) and the V2 "nothing after kickoff" rule (REQ-20) | Prioritize safety, bounded: texts to unconfirmed parents only, every 15 min for 60 min from the risk time | Keep V2 (stop at kickoff); remind until confirmed with no limit; add calls after kickoff | REQ-21, REQ-20, REQ-17, REQ-12 (OQ-10) |
 | CF-4…CF-8 | Belong to deferred areas (rides, liability, other privacy, records) | Unresolved | — | Remain open in `docs/goal-model.md`; not addressed by this feature |
 
 ## Out of Scope
@@ -574,8 +718,15 @@ the decisions are interpretations and should be checked with stakeholders during
   (OBS-3, OBS-4)
 - **OQ-7** *(V2, open)*: Brenda / Ray — after kickoff, does anyone need to see the game's change
   history in the app, or is it no longer relevant? *Interim decision*: REQ-20. (OBS-8)
+  *(A4-CR-2)* Partly answered by Mike: an unconfirmed alert must stay actionable after kickoff
+  (REQ-21); the "Started" tag and the end-of-day listing stay as interim decisions.
 - **OQ-8** *(V2, open)*: Brenda — when a parent has a court-order restriction, do they usually live
   in a separate household, and should the coach treat them as a separate contact for "call before
   departure"? *Interim decision*: per-child confirmation (REQ-10, REQ-13). (OBS-10)
 - **OQ-9** *(V2, open)*: Ray — for your own team's changes, do you want the text as well, or are the
   in-app alert and email enough? *Interim decision*: coaches are texted (REQ-10). (OBS-11)
+- **OQ-10** *(A4-CR-2, open)*: Mike — after kickoff, is a text every 15 minutes for up to an hour
+  the right rhythm, or should reminders continue until someone confirms? Should a call be added
+  after kickoff? Brenda / Ray — should the coach also be prompted to phone the unconfirmed families
+  at the risk time? *Interim decision*: texts to parents only, every 15 minutes from the risk time,
+  at most 4, stopping on confirmation (REQ-21).

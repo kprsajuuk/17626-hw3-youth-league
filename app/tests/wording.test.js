@@ -91,7 +91,7 @@ import { advanceClock } from '../src/domain/clock.js';
 import { publishChange } from '../src/domain/notices.js';
 import { verifiedInput, at, canceledInput } from './fixtures.js';
 
-test('REQ-20 (CR-6, US1 #13, US5 #4) admin, coach and parent views show "Started"; Mike’s alert needs no confirmation', () => {
+test('REQ-20 / REQ-21 (CR-6, A4-CR-2, US1 #13, US5 #4) admin, coach and parent views show "Started"; Mike’s alert still has Confirm receipt', () => {
   const s = freshStore();
   publishChange(s, ADMIN, verifiedInput({ newField: undefined, newKickoff: at('2026-11-21T08:40'), instruction: 'Arrive for 08:40.' }));
   advanceClock(s, 10);
@@ -99,9 +99,11 @@ test('REQ-20 (CR-6, US1 #13, US5 #4) admin, coach and parent views show "Started
   for (const [view, id] of [[adminView, ADMIN], [coachView, RAY], [parentView, MIKE]]) {
     assertTrue(renderText(view, s, id).includes('Started'), `Started tag for ${id}`);
   }
+  // A4-CR-2 (REQ-12, REQ-21): the unconfirmed alert stays actionable after kickoff.
   const mike = renderText(parentView, s, MIKE);
-  assertTrue(mike.includes('Needs your confirmation (0)'), 'nothing to confirm');
-  assertTrue(mike.includes('Game started – no confirmation needed'));
+  assertTrue(mike.includes('Needs your confirmation (1)'), 'still needs confirmation');
+  assertTrue(mike.includes('Confirm receipt'));
+  assertTrue(!/no confirmation needed/i.test(mike), 'no "no confirmation needed"');
 });
 
 test('REQ-03 / REQ-05 (CR-1, CR-2) views explain why publish or heads-up is not offered', () => {

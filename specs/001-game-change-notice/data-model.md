@@ -2,7 +2,8 @@
 
 Phase 1 output for [plan.md](plan.md). All data is in-memory mock data (Constitution VI).
 Times are demo-clock timestamps (see research R-3). IDs are short strings.
-**(V2)** marks fields, values and rules changed for V2 (CR-1…CR-9).
+**(V2)** marks fields, values and rules changed for V2 (CR-1…CR-9). **(A4-CR-2)** marks changes
+for the post-kickoff reminders (REQ-21, research R-17).
 
 ## Entities
 
@@ -82,6 +83,7 @@ Derived:
 | authorId | Person id | must be admin (REQ-02) |
 | publishedAt | timestamp | |
 | urgent | boolean | `min(old.kickoff, new.kickoff ?? old.kickoff) − publishedAt ≤ 2 h` (REQ-10) |
+| *(A4-CR-2)* riskTime | derived timestamp | `min(old.kickoff, new.kickoff ?? old.kickoff)` — never stored; start of the REQ-21 reminder window (T) |
 | state | `current` \| `superseded` | |
 | supersededBy | Notice id \| null | |
 | recipients | Recipient[] | resolved at publish |
@@ -123,7 +125,7 @@ Heads-ups never change `Game.currentNoticeId`, never escalate, never require con
 | status | `sent` *(V2)* \| `delivered` \| `failed` | dispatch → `sent`, or `failed` at once when the contact is missing; a later report record → `delivered` (CR-7, R-14) |
 | reason | string \| null | e.g. "No phone on file" |
 | at | timestamp | |
-| trigger | `publish` \| `urgent` \| `no-confirmation-5min` \| `no-confirmation-2min` \| `delivery-report` *(V2)* | why the record exists |
+| trigger | `publish` \| `urgent` \| `no-confirmation-5min` \| `no-confirmation-2min` \| `delivery-report` *(V2)* \| `reminder-after-kickoff` *(A4-CR-2)* | why the record exists; reminders are shown as "Reminder after kickoff" and their content starts with "Reminder:" |
 | reportFor | DeliveryRecord id \| null *(V2)* | set on `delivery-report` records: the `sent` record it reports on |
 | content | string | rendered message text for this recipient |
 
@@ -148,9 +150,10 @@ Derived *(V2, per child, CR-8, R-15; replaces the V1 family rule)*:
 | Field | Type | Notes |
 |-------|------|-------|
 | noticeId | Notice id | |
-| personId | Person id | parent or coach (text); parent only (call) |
-| channel | `text` \| `call` | |
-| dueAt | timestamp | publish + 5 min (text, non-urgent) or + 2 min (call, urgent) |
+| personId | Person id | parent or coach (text); parent only (call); *(A4-CR-2)* parent only (reminder) |
+| *(A4-CR-2)* kind | `fallback` \| `reminder` | `fallback` = the REQ-10 / REQ-11 text or call; `reminder` = a REQ-21 post-kickoff reminder |
+| channel | `text` \| `call` | `reminder` is always `text` |
+| dueAt | timestamp | publish + 5 min (text, non-urgent) or + 2 min (call, urgent); *(A4-CR-2)* `riskTime + k · 15 min`, k = 0…3 (reminder) |
 | state | `pending` \| `sent` \| `cancelled` | |
 
 ### ActivityLogEntry (append-only)
@@ -192,16 +195,24 @@ any ──kickoff passes──▶ same status, tagged Started; publish rejected:
 pending ──clock ≥ dueAt, recipient not confirmed, dueAt < current kickoff──▶ sent (DeliveryRecord appended)
 pending ──recipient becomes confirmed (per child)──▶ cancelled
 pending ──notice superseded──▶ cancelled
-pending ──dueAt ≥ current kickoff (game started)──▶ cancelled
+pending ──dueAt ≥ current kickoff (game started)──▶ cancelled        (kind: fallback only, A4-CR-2)
 ```
+
+*(A4-CR-2)* `kind: reminder` uses the same transitions except the kickoff rule: it is sent at its
+`dueAt` (T, T+15, T+30 or T+45) if the notice is current and the parent is not confirmed, with
+trigger `reminder-after-kickoff`. At most 4 per parent per notice; none is ever due at or after
+T + 60.
 
 **FINAL alert in a recipient's view** *(V2)*
 
 ```text
 needs confirmation ──recipient confirmed──▶ receipt confirmed
 needs confirmation ──notice superseded──▶ superseded (earlier messages)
-needs confirmation ──game started──▶ "Game started – no confirmation needed" (earlier messages)
 ```
+
+*(A4-CR-2)* The V2 transition "needs confirmation ──game started──▶ earlier messages" is removed:
+an unconfirmed current alert stays under "Needs your confirmation", with "Confirm receipt", after
+kickoff and after the reminder window, until it is confirmed or superseded (REQ-12, REQ-21).
 
 ## Rules by requirement
 
@@ -221,8 +232,9 @@ needs confirmation ──game started──▶ "Game started – no confirmation
 | Non-urgent: schedule text at +5 min per recipient (parents and coaches) | REQ-10 (CR-9) |
 | Urgent: text at publish to every recipient; schedule call at +2 min per recipient parent | REQ-10, REQ-11 |
 | *(V2)* Confirmation counts per child; escalations stop per recipient once all their named children are confirmed | REQ-10 (CR-8) |
-| *(V2)* No text or call due at or after the current kickoff | REQ-10, REQ-11, REQ-20 |
+| *(V2)* No text or call due at or after the current kickoff *(A4-CR-2: fallback escalations only)* | REQ-10, REQ-11, REQ-20 |
+| *(A4-CR-2)* On publish: schedule reminder texts at T, T+15, T+30, T+45 for every parent recipient (T = risk time); sent only while the notice is current and the parent is unconfirmed; content "Reminder: " + current notice | REQ-21, REQ-08, REQ-18 |
 | *(V2)* Not-confirmed list: families with an unconfirmed affected child; names only parents notified about those children | REQ-13 (CR-8), REQ-08 |
 | Summary text: "N of M confirmed receipt" (M = recipient families) | REQ-13, REQ-14 |
-| *(V2)* Started games tagged "Started"; parent view keeps same-day started games; their alerts leave "needs confirmation" | REQ-20, REQ-15, REQ-12 |
+| *(V2)* Started games tagged "Started"; parent view keeps same-day started games *(A4-CR-2: their unconfirmed alerts stay in "Needs your confirmation")* | REQ-20, REQ-15, REQ-12, REQ-21 |
 | Child display = first name + last initial in every view and message | REQ-18 |

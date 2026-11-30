@@ -62,7 +62,7 @@ function moveU10To0840(s) {
   return s.state.notices[res.noticeId];
 }
 
-test('REQ-20 / REQ-15 (CR-6, US5 #4) after kickoff Mike still sees the game, tagged started; its alert no longer needs confirmation', () => {
+test('REQ-20 / REQ-15 / REQ-21 (CR-6, A4-CR-2, US5 #4) after kickoff Mike still sees the game, tagged started; its alert still needs confirmation', () => {
   const s = freshStore();
   const n = moveU10To0840(s);
   assertEqual(alertsFor(s, MIKE).find((a) => a.id === n.id).unconfirmed, true, 'before kickoff');
@@ -71,26 +71,35 @@ test('REQ-20 / REQ-15 (CR-6, US5 #4) after kickoff Mike still sees the game, tag
   const g = parentGames(s, MIKE).find((x) => x.gameId === 'g-u10');
   assertTrue(!!g, 'still listed');
   assertEqual(g.started, true);
-  assertEqual(g.unconfirmedAlerts.length, 0);
+  assertEqual(g.unconfirmedAlerts.length, 1, 'alert still needs confirmation (A4-CR-2)');
   const alert = alertsFor(s, MIKE).find((a) => a.id === n.id);
   assertEqual(alert.started, true);
-  assertEqual(alert.unconfirmed, false);
+  assertEqual(alert.unconfirmed, true);
   assertEqual(alert.confirmed, false, 'not claimed as confirmed');
 });
 
-test('REQ-10 / REQ-11 / REQ-20 (CR-6) calls due before kickoff are sent; nothing is sent at or after kickoff', () => {
+test('REQ-10 / REQ-11 / REQ-20 / REQ-21 (CR-6, A4-CR-2) calls due before kickoff are sent; after kickoff no call, only reminder texts', () => {
+  const MIN = 60 * 1000;
   const s = freshStore();
-  const n = moveU10To0840(s); // calls due 08:32 < 08:40
-  advanceClock(s, 60);
-  const calls = s.state.deliveries.filter((d) => d.messageId === n.id && d.channel === 'call' && d.trigger !== 'delivery-report');
+  const n = moveU10To0840(s); // calls due 08:32 < 08:40; risk time T = 08:40
+  advanceClock(s, 120);
+  const sent = (store, id) => store.state.deliveries.filter((d) => d.messageId === id && d.trigger !== 'delivery-report');
+  const calls = sent(s, n.id).filter((d) => d.channel === 'call');
   assertTrue(calls.length > 0 && calls.every((d) => d.at === at('2026-11-21T08:32')), 'calls at 08:32 only');
+  const T = at('2026-11-21T08:40');
+  const late = sent(s, n.id).filter((d) => d.at >= T);
+  assertTrue(late.length > 0, 'reminders after kickoff');
+  assertTrue(late.every((d) => d.channel === 'text' && d.trigger === 'reminder-after-kickoff'), 'only reminder texts after kickoff');
+  assertDeepEqual([...new Set(late.map((d) => d.at))].sort((a, b) => a - b), [T, T + 15 * MIN, T + 30 * MIN, T + 45 * MIN]);
 
   const s2 = freshStore();
   const res = publishChange(s2, ADMIN, verifiedInput({ newField: undefined, newKickoff: at('2026-11-21T08:31'), instruction: 'Arrive for 08:31.' }));
   assertTrue(res.ok, res.error);
   advanceClock(s2, 30); // calls would be due 08:32, after the 08:31 kickoff
   assertEqual(s2.state.deliveries.filter((d) => d.messageId === res.noticeId && d.channel === 'call').length, 0, 'no call after kickoff');
-  assertTrue(s2.state.escalations.filter((e) => e.noticeId === res.noticeId).every((e) => e.state === 'cancelled'));
+  const esc = s2.state.escalations.filter((e) => e.noticeId === res.noticeId);
+  assertTrue(esc.filter((e) => e.kind === 'fallback').every((e) => e.state === 'cancelled'), 'fallback escalations cancelled');
+  assertTrue(esc.filter((e) => e.kind === 'reminder').every((e) => e.state !== 'cancelled'), 'reminders not cancelled by kickoff');
 });
 
 test('REQ-20 (CR-6) a started game is listed only until the end of that day', () => {

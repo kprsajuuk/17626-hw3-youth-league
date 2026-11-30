@@ -3,7 +3,8 @@
 // REQ-12, REQ-17: alertsFor — a person's messages, unconfirmed ones flagged.
 // REQ-13, Constitution VI: deliveryLog — visible simulated deliveries, scoped to the viewer.
 // REQ-15, REQ-08: parentGames — every eligible child's games today (V2: including started ones,
-// REQ-20) and later, in one list. REQ-20 (V2, CR-6): alerts of started games need no confirmation.
+// REQ-20) and later, in one list. REQ-21 (A4-CR-2): an unconfirmed alert still needs confirmation
+// after kickoff (the V2 rule that started games need none is withdrawn).
 
 import { can } from './permissions.js';
 import { teamOfCoach, gameName, currentDetails, gameStarted } from './store.js';
@@ -84,8 +85,9 @@ function finalAlertsFor(store, personId) {
         superseded: n.state === 'superseded',
         confirmed,
         started,
-        // REQ-12, REQ-20: once the game has started the alert leaves "Needs your confirmation".
-        unconfirmed: n.state === 'current' && !confirmed && !started,
+        // REQ-12, REQ-21 (A4-CR-2): stays in "Needs your confirmation" until confirmed or
+        // superseded, also after kickoff; `started` only adds the "Started" tag (REQ-20).
+        unconfirmed: n.state === 'current' && !confirmed,
       };
     });
 }
