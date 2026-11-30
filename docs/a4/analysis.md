@@ -154,9 +154,9 @@ Dependency recorded: **A4-CR-2 depends on A4-CR-3** (each reminder must reflect 
 notice). V2 already satisfies it (R3, `delivery.test.js` l.138); the CR-2 work must keep that test
 passing.
 
-**Disagreement that remained:** *To be filled in by the team after all three members have reviewed
-this ranking.* (Draft prepared before the team meeting; record here any member who would have ranked
-A4-CR-1 first, and why.)
+**Disagreement that remained:** None. All three members reviewed the ranking (A4-CR-2, A4-CR-1,
+A4-CR-4, A4-CR-3), the selection of A4-CR-2 and the conflict priorities (CF-9, CF-3), and agreed
+with them.
 
 ---
 

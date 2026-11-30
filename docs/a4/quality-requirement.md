@@ -1,10 +1,5 @@
 # Quality requirement (Step 3)
 
-> **DRAFT for team review.** The numbers marked *(proposed)* in section 5 are team assumptions that
-> all three members must confirm or change before this file is committed. When they are confirmed,
-> delete this note and the *(proposed)* marks. Sections 1–3 are pasted, as they are, as the first
-> message of each member's Claude Code session in Step 4, so they must not change after that.
-
 ## 1. Selected change request
 
 **A4-CR-2**, from **Mike, parent who works shifts with two children in the league**:
@@ -222,10 +217,10 @@ depend on the parent's work and the sitter, E2.2 on the coach, E2.3 on the paren
 
 | Assumption | Reason | Evidence that would overturn the assumption |
 | --- | --- | --- |
-| Reminder window of **60 minutes** after T *(proposed)* | Long enough to cover a U10/U12 game slot and a child waiting at the field; short enough to end the same afternoon. No stakeholder gave a number. | Mike or Brenda saying children are usually picked up later than an hour after kickoff, or that the field is left empty sooner. |
-| Reminder interval of **15 minutes**, at most **4** reminders *(proposed)* | Mike checks his phone in breaks on shift; four chances within an hour. Keeps the added noise bounded (G-85, YG:M77). | Mike saying 15 minutes is too frequent to tolerate, or that he can only check once an hour (then the window would need to be longer). |
-| Risk time = **sooner** of old and new kickoff *(proposed)* | The family that missed the change acts on the old time; the prototype already uses the sooner kickoff for urgency. | Evidence that sitters leave at the new time even without seeing the change (not plausible), or Brenda preferring the new kickoff. |
-| For a game changed twice, T comes from the **latest** notice only *(proposed)* | Keeps one rule; reminders of a superseded notice are cancelled anyway. Known gap: a family that missed both changes is not reminded at a kickoff that only the first notice named. | A field report of a family arriving at the time of an earlier superseded notice. |
+| Reminder window of **60 minutes** after T | Long enough to cover a U10/U12 game slot and a child waiting at the field; short enough to end the same afternoon. No stakeholder gave a number. | Mike or Brenda saying children are usually picked up later than an hour after kickoff, or that the field is left empty sooner. |
+| Reminder interval of **15 minutes**, at most **4** reminders | Mike checks his phone in breaks on shift; four chances within an hour. Keeps the added noise bounded (G-85, YG:M77). | Mike saying 15 minutes is too frequent to tolerate, or that he can only check once an hour (then the window would need to be longer). |
+| Risk time = **sooner** of old and new kickoff | The family that missed the change acts on the old time; the prototype already uses the sooner kickoff for urgency. | Evidence that sitters leave at the new time even without seeing the change (not plausible), or Brenda preferring the new kickoff. |
+| For a game changed twice, T comes from the **latest** notice only | Keeps one rule; reminders of a superseded notice are cancelled anyway. Known gap: a family that missed both changes is not reminded at a kickoff that only the first notice named. | A field report of a family arriving at the time of an earlier superseded notice. |
 | **Texts only**, no extra calls | YG:M35 (cannot answer a call on shift); texts persist. | Mike answering OQ-6 that a call is what reaches him on shift. |
 | **Parents only**, not coaches | The coach is at the field and already sees the "Not yet confirmed" list. | Ray asking to be reminded about unconfirmed families after kickoff. |
 | Reminders apply to **cancellations and moves**, urgent or not | Mike says "a cancellation"; the stated reason says "cancelled or moved field". | — |
