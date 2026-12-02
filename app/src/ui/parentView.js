@@ -2,7 +2,8 @@
 // REQ-14 (receipt wording), REQ-08 (restricted children never shown), REQ-18 (names).
 // REQ-05: active heads-ups shown as UNCONFIRMED, separate from FINAL alerts.
 // REQ-15: one combined list of every eligible child's games today and later (parentGames).
-// REQ-20 (V2, CR-6): started games tagged "Started"; their alerts move to "Earlier messages".
+// REQ-20 (V2, CR-6): started games tagged "Started". REQ-21 (A4-CR-2): an unconfirmed alert stays
+// under "Needs your confirmation" after kickoff.
 
 import { el, statusBadge, alertCard } from './components.js';
 import { whereWhen } from '../domain/notices.js';

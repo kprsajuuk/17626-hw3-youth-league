@@ -145,6 +145,7 @@ const TRIGGER_TEXT = {
   'no-confirmation-5min': 'No confirmation after 5 min',
   'no-confirmation-2min': 'No confirmation after 2 min',
   'delivery-report': 'Delivery report', // REQ-13 (V2, CR-7)
+  'reminder-after-kickoff': 'Reminder after kickoff', // REQ-21 (A4-CR-2)
 };
 
 // REQ-06, REQ-09, REQ-13, Constitution VI: simulated deliveries are visible.
@@ -182,7 +183,8 @@ export function alertCard(alert, onConfirm) {
       el('strong', {}, alert.label),
       el('span', { class: 'muted' }, alert.game),
       alert.confirmed && !alert.superseded ? statusBadge('ok', 'Receipt confirmed') : null,
-      // REQ-20 (CR-6): an unconfirmed alert of a started game needs no confirmation any more.
+      // REQ-20 (CR-6): only a coach's unconfirmed alert of a started game reaches this branch; a
+      // parent's stays unconfirmed (REQ-21, A4-CR-2).
       alert.started && !alert.confirmed && !alert.superseded ? statusBadge('started', 'Game started – no confirmation needed') : null),
     el('p', { class: 'small muted' }, alert.content));
 }

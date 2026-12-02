@@ -13,6 +13,12 @@ export const CHANGE_TYPES = ['cancelled', 'moved']; // REQ-03 (V2, CR-5: one 'mo
 export const VERIFICATION_SOURCES = ['City', 'Parks Department'];
 export const URGENT_WINDOW = 2 * 60 * 60 * 1000; // REQ-10 (OQ-1): urgent = kickoff within 2 hours
 
+// REQ-21 (A4-CR-2), REQ-10: risk time T = the sooner of the kickoff before and after the notice
+// (a cancellation keeps only the kickoff before). Also decides urgency (research R-16).
+export function riskTime(notice) {
+  return Math.min(notice.old.kickoff, notice.new.kickoff ?? notice.old.kickoff);
+}
+
 const toTime = (v) => (v === undefined || v === null || v === '' ? null : typeof v === 'number' ? v : new Date(v).getTime());
 
 const sameDay = (a, b) => new Date(a).toDateString() === new Date(b).toDateString();
@@ -95,7 +101,6 @@ export function publishChange(store, actorId, input = {}) {
   const instruction = (input.instruction || '').trim();
   if (!instruction) return reject('instruction-required');
 
-  const soonestKickoff = Math.min(old.kickoff, neu.kickoff ?? old.kickoff);
   const notice = {
     id: nextId(store, 'notice'),
     gameId: game.id,
@@ -107,11 +112,12 @@ export function publishChange(store, actorId, input = {}) {
     verification: Object.freeze({ source: v.source, confirmedAt }),
     authorId: actorId,
     publishedAt: nowTs,
-    urgent: soonestKickoff - nowTs <= URGENT_WINDOW, // REQ-10 / REQ-11: sooner of old/new kickoff
+    urgent: false, // set below from riskTime
     state: 'current',
     supersededBy: null,
     recipients: [],
   };
+  notice.urgent = riskTime(notice) - nowTs <= URGENT_WINDOW; // REQ-10 / REQ-11: sooner of old/new kickoff
 
   // REQ-04: the new FINAL notice replaces any earlier notice for this game.
   const previous = game.currentNoticeId ? notices[game.currentNoticeId] : null;
