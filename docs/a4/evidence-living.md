@@ -9,10 +9,10 @@
   - A first probe session (`935e3b42-…`) was opened in the group repository by mistake. This was noticed from its `/status` panel before any question was asked, and the session was closed ([44](evidence-living/44-probe-attempt1-status-WRONG-FOLDER.png)). It is not part of the logs.
 - **Effort level:** medium ("中等") in every session, as agreed by the group ([05](evidence-living/05-effort.png), [47](evidence-living/47-probe-effort.png)). Ultracode was off.
 - **Memory check:** the `/memory` dialog showed both user instructions (`~/.claude/CLAUDE.md`) and project instructions as "尚未创建" (not created) ([01](evidence-living/01-memory-user-instructions.webp), [02](evidence-living/02-memory-project-instructions.webp)). The desktop dialog does not show whether auto memory is on. The working folder's `.claude/settings.json`, written by the setup script, contains `"autoMemoryEnabled": false`.
-- **Time spent:** about 2 h 30 min in total.
-  - Setup and session checks: 14:15–14:35.
-  - Step 4 (spec, plan, tasks, implementation, commit): 14:35–15:19, about 45 min. Most of this was agent time; the human reviewed each stage.
-  - Step 5 (acceptance criteria, regression, problem scan, probe, logs): 15:30–16:45, about 75 min.
+- **Time spent:** about 2 h of working time (14:15–16:45, minus a break of about 30 min between 15:23 and 15:50).
+  - Setup and session checks: 14:15–14:35, about 20 min.
+  - Step 4 (spec, plan, tasks, implementation, commit, author fix): 14:35–15:23, about 50 min. Most of this was agent time; I reviewed each stage.
+  - Step 5 (acceptance criteria, regression, problem scan, probe, logs): 15:50–16:45, about 55 min.
 - **Session logs:** `docs/a4/session-logs-living/`, copied after Step 5 with `bash a4-kit/a4-setup.sh save-logs living`. It holds the implementation session (`26dd172a…`, 1,006 lines) and the probe session (`69fb408f…`, 227 lines).
 - **Screenshots:** `docs/a4/evidence-living/` (numbered; referenced as [NN] below).
 
@@ -103,7 +103,7 @@ The agent made no errors that I had to correct, and it asked no clarifying quest
 | 14:58, tasks review | None; approved Phase 11 (T075–T080) unchanged: tests first, then code, then validation | — |
 | 15:05, after implementation | None; told the agent to finish its own validation task T080 ("Run the rest") and then to commit (no push) | — |
 | 15:19, after commit | None to the agent. The commit author was "keeper", because the fresh clone had no local `user.name`. I set it and amended the author by hand (`git commit --amend --reset-author --no-edit`; `bc9745c` → `70a103c`, content unchanged). | — |
-| ~15:30 | Asked the agent session to stop its preview server on port 8000, so I could start my own server for Step 5 | — |
+| ~15:50 | Asked the agent session to stop its preview server on port 8000, so I could start my own server for Step 5 | — |
 
 **Not counted as interventions:** I checked every agent report myself (106/106, walkthroughs) in section 1, rather than accepting it.
 
