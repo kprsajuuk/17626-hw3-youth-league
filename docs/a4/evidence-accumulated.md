@@ -23,8 +23,8 @@
   - **Step 4 (agent work):** 23:39 to 02:08, about 2 h 30 min wall clock. This includes a 117-minute
     pause (23:54–01:51) in which the agent was waiting for my approval of a tool call while I was
     away. Without that pause, about 30 minutes of active session time.
-  - **Step 5 (my own checks):** _TODO_. Tests page and walkthrough screenshots taken 12-04 02:11–02:23;
-    probe 12:00–12:01; writing this file.
+  - **Step 5 (my own checks):** about 30 minutes: tests page and walkthrough screenshots
+    (12-04 02:11–02:23), the fresh-session probe (12:00–12:01) and writing this file.
 - **Session logs:** `docs/a4/session-logs-accumulated/`, copied after Step 5 with
   `bash a4-kit/a4-setup.sh save-logs accumulated`
 
