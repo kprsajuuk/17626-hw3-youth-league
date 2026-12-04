@@ -66,12 +66,12 @@ The problem belongs to the maintenance category, and it is actually pretty hard 
 
 | Measure                            | Living spec                                                                    | Accumulated changes | Discarded spec |
 | ---------------------------------- | ------------------------------------------------------------------------------ | ------------------- | -------------- |
-| Acceptance criteria met            | Acceptance criteria met: 5/5, all reaching the target values                   |                     |                |
-| Regressions found                  | 0                                                                              |                     |                |
-| Interventions, by knowledge source | 2 knowledge-type interventions: pasting Sections 1–3 and the mode instructions |                     |                |
-| Maintenance issues found           | 3 newly added, 2 pre-existing                                                  |                     |                |
-| Probe answers correct, out of 5    | 3 questions fully correct, Q3 mostly correct, Q2 partially correct             |                     |                |
-| Time spent                         | 2 hours                                                                        |                     |                |
+| Acceptance criteria met            | Acceptance criteria met: 5/5, all reaching the target values                   | Acceptance criteria met: 5/5, all reaching the target values |                |
+| Regressions found                  | 0                                                                              | 0 |                |
+| Interventions, by knowledge source | 2 knowledge-type interventions: pasting Sections 1–3 and the mode instructions | 3 interventions: 2 from my memory of the mode rules (spec before code, commit per stage), 1 from `quality-requirement.md` (coach scope) |                |
+| Maintenance issues found           | 3 newly added, 2 pre-existing                                                  | 2 newly added, 1 pre-existing |                |
+| Probe answers correct, out of 5    | 3 questions fully correct, Q3 mostly correct, Q2 partially correct             | 4 questions fully correct, Q2 partially correct |                |
+| Time spent                         | 2 hours                                                                        | 1 hour |                |
 
 
 State which branch the group selected and why. Argue whether a particular mode was best or whether the modes were equivalent, citing differences in the table and specific observations from Section 3. Each mode was tried once, by a different person. Explain which differences the group attributes to the mode and which differences could come from other causes, such as a member's prompting or run-to-run variation in the agent. A member who disagrees with the group's conclusion records the dissent here.
