@@ -145,6 +145,7 @@ const TRIGGER_TEXT = {
   'no-confirmation-5min': 'No confirmation after 5 min',
   'no-confirmation-2min': 'No confirmation after 2 min',
   'delivery-report': 'Delivery report', // REQ-13 (V2, CR-7)
+  'reminder-after-kickoff': 'Reminder after kickoff', // REQ-21 (A4-CR-2)
 };
 
 // REQ-06, REQ-09, REQ-13, Constitution VI: simulated deliveries are visible.
@@ -172,7 +173,8 @@ export function alertCard(alert, onConfirm) {
   }
   if (alert.unconfirmed) {
     return el('div', { class: 'alert-prominent' },
-      el('div', { class: 'row' }, statusBadge('final'), el('strong', {}, alert.label), el('span', { class: 'muted' }, alert.game)),
+      el('div', { class: 'row' }, statusBadge('final'), el('strong', {}, alert.label), el('span', { class: 'muted' }, alert.game),
+        alert.started ? statusBadge('started') : null), // REQ-21 (A4-CR-2): a parent confirms even after kickoff
       el('p', {}, alert.content),
       el('button', { class: 'primary', onclick: () => onConfirm(alert.id) }, 'Confirm receipt'));
   }
@@ -182,7 +184,8 @@ export function alertCard(alert, onConfirm) {
       el('strong', {}, alert.label),
       el('span', { class: 'muted' }, alert.game),
       alert.confirmed && !alert.superseded ? statusBadge('ok', 'Receipt confirmed') : null,
-      // REQ-20 (CR-6): an unconfirmed alert of a started game needs no confirmation any more.
+      // REQ-20 (CR-6): a coach's unconfirmed alert of a started game needs no confirmation any more.
+      // REQ-21 (A4-CR-2): a parent's never reaches this card; it stays prominent until confirmed.
       alert.started && !alert.confirmed && !alert.superseded ? statusBadge('started', 'Game started – no confirmation needed') : null),
     el('p', { class: 'small muted' }, alert.content));
 }

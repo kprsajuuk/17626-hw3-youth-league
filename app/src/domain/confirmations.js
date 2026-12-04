@@ -52,7 +52,8 @@ export function confirmReceipt(store, actorId, noticeId) {
   if (!hasConfirmation(store, noticeId, actorId)) {
     store.state.confirmations.push(Object.freeze({ noticeId, personId: actorId, at: store.state.now }));
   }
-  // REQ-10 / REQ-11 (CR-8): stop pending texts and calls for every recipient who is now
+  // REQ-10 / REQ-11 (CR-8), REQ-21 (A4-CR-2): stop pending texts, calls and post-kickoff
+  // reminders (accepted after kickoff too) for every recipient who is now
   // confirmed — possibly other parents of the same children, never a parent with an
   // unconfirmed child left.
   const nowConfirmed = notice.recipients.filter((r) => isConfirmedFor(store, notice, r.personId)).map((r) => r.personId);
