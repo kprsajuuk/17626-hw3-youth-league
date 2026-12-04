@@ -29,6 +29,8 @@ For the criterion, we revised none. Each item in V2 does not meet the standard, 
 
 ## 3. Maintenance Mode Observations (each member)
 
+
+
 ### Ying, Discarded
 
 All five acceptance criteria were met and I found no regressions in REQ-01 to REQ-20, apart from the changes A4-CR-2 asks for. These are the main problems I observed:
@@ -52,8 +54,6 @@ After the specification and plan were completed, the agent proceeded with the im
 Regarding the intervention notes and fresh-session probe, the mode preserved the existing requirements and behaviors while introducing the new post-kickoff reminder functionality. The probe showed that the new specification clearly described the updated behavior and its boundaries.
 
 Overall, the implementation was successful, but the main areas for improvement were enforcing the specification-first workflow.
-
-
 
 ### Yunhan Li, Living
 
@@ -80,11 +80,7 @@ The problem belongs to the maintenance category, and it is actually pretty hard 
 
 State which branch the group selected and why. Argue whether a particular mode was best or whether the modes were equivalent, citing differences in the table and specific observations from Section 3. Each mode was tried once, by a different person. Explain which differences the group attributes to the mode and which differences could come from other causes, such as a member's prompting or run-to-run variation in the agent. A member who disagrees with the group's conclusion records the dissent here.
 
-
-
-The main goal is to make sure intent remains recoverable, and this is what makes the living mod outstanding. All three modes successfully pass the functionality test, so we cannot make a decision based on this. Based on the probe part, all three modes can retrieve the intent. Thus, what matters is the cost of long-term maintenance. The discarded mod has the fewest contradictions, but it trades this for the removal of history. The lost intention cannot be fixed, and every change in the future will have to pay a new price. Contradictions in the accumulated mod will increase with the number of changes and cannot be fixed according to the rules. In the living mod, the problem can be fixed at low cost, and each truth is present in only one place. Thus, it is a concession on minor points to secure the main goal, not a perfect decision that solves every issue.
-
-
+The main goal is to make sure intent remains recoverable, and long term trade-off balance makes the living mod outstanding. All three modes successfully pass the functionality test, so we cannot make a decision based on this. Based on the probe part, all three modes can retrieve the intent. Thus, what matters is the cost of long-term maintenance. The discarded mod has the fewest contradictions, but it trades this for the removal of history. The lost intention cannot be fixed, and every change in the future will have to pay a new price. Contradictions in the accumulated mod will increase with the number of changes and cannot be fixed according to the rules. In the living mod, the problem can be fixed at low cost, and each truth is present in only one place. Thus, it is a concession on minor points to secure the main goal, not a perfect decision that solves every issue.
 
 ## 5. Reflection (group)
 
