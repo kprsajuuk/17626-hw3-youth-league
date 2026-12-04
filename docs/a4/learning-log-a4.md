@@ -2,28 +2,28 @@
 
 ## 1. Change Impact and Prioritization (group)
 
-Summarize how the group classified, analyzed and ranked the requests, and why the group selected the request it implemented. Explain the disagreement that was hardest to resolve and how the group resolved that disagreement.
+We classified each request by comparing it with what the V2 spec already stated. There are the main requests we chose: A4-CR-1, A4-CR-2, A4-CR-3 and A4-CR-4.
+
+Changes of intent: "The coach's list reveals custody restrictions" (A4-CR-1) and "reminders stop at kickoff" (A4-CR-2). We classified them as so because V2 did what the spec said but the stakeholders now want something different.
+
+Change of approach: "status marks are hard to read on a phone" (A4-CR-4), because the spec already expects coaches to find unconfirmed families quickly.
+
+We then ranked the requests by how likely each problem is and how serious it is when it happens:
+
+1. "Reminders stop at kickoff" (A4-CR-2): High likelihood, Major criticality. The side effects are mostly minor and Mike stated the need clearly.
+2. "The coach's list reveals custody restrictions" (A4-CR-1): also High and Major, but the change is riskier and we still need an answer from Brenda.
+3. "Status marks are hard to read on a phone" (A4-CR-4): High likelihood but Minor criticality, because the coach can still find the unconfirmed families in the list above the table.
+4. "A reminder about an old move" (A4-CR-3): Low and Minor, because V2 already handles it.
+
+We selected "reminders stop at kickoff" (A4-CR-2) to implement. Only one out of two changes of intent could be selected and we chose A4-CR-2 ultimately because its main side effect is extra messages, which we can limit by stopping the reminders after a set time.
+
+Hardest disagreement: which maintenance mode was the best. At first, two members voted for the living spec and one member voted for accumulated changes. We resolved it by discussing the modes in depth and comparing our evidence files. After that, the third member decided that the living spec was the better one, so we all agreed on it.
 
 ## 2. Quality Requirement and Acceptance Criteria (group)
 
 Explain how the group got from the stakeholder's words to numbers. Discuss the assumptions and trade-offs that mattered most, and any criterion that the baseline measurement made the group revise.
 
 ## 3. Maintenance Mode Observations (each member)
-
-Copy this block for each member.
-
-### Member name, mode
-
-Report every significant challenge or error you observed while the agent worked under your mode. No minimum number applies. For each challenge or error, explain:
-
-- What happened, and at which stage (specify, plan, implement, validate).
-- How you detected the problem.
-- Whether the problem was an implementation defect, a requirements issue or a maintenance issue, and why you think so.
-- What you did in response.
-
-A run with few problems, or with none, is a valid finding. In that case, describe the checks you ran to look for problems and explain why you believe the mode handled this change well.
-
-Then summarize your intervention notes and probe results. State what your mode preserved, and what your mode lost, duplicated or left in contradiction.
 
 ### Ying, Discarded
 
