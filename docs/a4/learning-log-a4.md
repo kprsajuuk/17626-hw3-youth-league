@@ -98,8 +98,30 @@ The problem belongs to the maintenance category, and it is actually pretty hard 
 ## 5. Reflection (group)
 
 - Which decisions in this assignment required human judgment rather than the agent's judgment?
+  - **Which request to implement:** A4-CR-1 and A4-CR-2 were both High / Major. Choosing A4-CR-2 depended on weighing the risk of each change and on knowing that we still needed an answer from Brenda about A4-CR-1.
+  - **The trade-off:** Accepting up to 4 extra texts (CF-3, G-85) to gain safety, and arguing why Mike, Brenda, Ray and confirmed parents can accept it (§6).
+  - **Following the process:** In two of the three runs (accumulated, discarded attempt 1), the agent went straight to code. A human had to stop it and enforce spec-first and the mode's rules, which the agent could not see.
+  - **Which mode to adopt:** This needed the comparison across all three branches and a judgment about long-term cost (Section 4).
 - On each branch, where would a new teammate, or a new agent session, find the truth about how the system is supposed to behave?
+  - **Living (`a4-living-yunhan`):** one file, `specs/001-game-change-notice/spec.md`, edited in place. A few supporting files in the same folder are stale, so the reader should trust `spec.md` over them.
+  - **Accumulated (`a4-accumulated-lynn-chien`):** two files read together, the base `specs/001-…/spec.md` and the delta `specs/002-post-kickoff-reminders/spec.md`. A reader who opens 001 first gets the old rule.
+  - **Discarded (`a4-discarded-ying`):** one new spec, `specs/001-post-kickoff-reminders/spec.md`, written from the code and tests. The old spec, research and constitution are gone, so the why behind older rules is only in the code and its comments.
 - What will the next change request cost under each mode? What will the tenth change request cost?
+  - **Living:** 
+    - Next change: about the same as this one (2 hours). The agent edits one spec, plus a repository-wide scan for dependent files it missed.
+    - Tenth change: still roughly constant, as long as each change fixes its stale files.
+  - **Accumulated:** 
+    - Next change: cheapest to write (1 hour active), because the agent writes only a small delta.
+    - Tenth change: the most expensive to read. A reader must merge 001 with nine deltas in order and work out which rule wins, and every frozen file adds contradictions that the mode does not allow us to fix.
+  - **Discarded:**
+    - Next change: the most expensive (4 hours here, including a failed first attempt), because the spec is rebuilt from the code each time.
+    - Tenth change: same cost each time, but each rebuild can lose more intent that was never in the code. The lost intent cannot be recovered.
 - Under what project conditions would the group choose each mode?
+  - **Living:** a long-lived product with frequent changes, where the team needs one current statement of behavior and can afford a consistency check after each change.
+  - **Accumulated:** when the history of decisions must be auditable (for example regulated or contract work), or when changes are few and small.
+  - **Discarded:** a short-lived prototype or a rewrite, where the old spec is badly out of date and the code is the real source of truth, and losing the history is acceptable.
 - What evidence from your work would the group show management to argue for or against adopting a single mode across the company?
+  - **For a single mode:** all three modes met 5/5 acceptance criteria with 0 regressions, so the mode did not affect whether the change worked. The difference was in what remained afterwards: living's stale notes could be fixed easily, while accumulated's old spec could not be changed and discarded lost its history.
+  - **Against a single mode:** each mode was tried only once, by a different person, so the evidence is weak. Each mode also fits different projects (see the previous question).
+  - **Our position:** living as the company default, with other modes allowed when a project needs them.
 
