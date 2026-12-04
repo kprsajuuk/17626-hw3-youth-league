@@ -5,14 +5,12 @@
 - **Branch:** https://github.com/kprsajuuk/17626-hw3-youth-league/tree/a4-discarded-ying
 - **Claude Code model:** Opus 5.5
 - **Effort level:** Medium
-- **Time spent:** about 3 hours, including human review time, plus about 5 minutes for the second probe
+- **Time spent:** about 4 hours, including human review time
 - **Session logs:** `docs/a4/session-logs-discarded/`, copied after Step 5 with `bash a4-kit/a4-setup.sh save-logs discarded`
 
 Note: The change was implemented twice. In attempt 1 the agent skipped the spec, so I undid its commit. Attempt 2 was a new session that worked spec-first, and it is the one on the branch.
 
 ## 1. Acceptance criteria
-
-These were measured manually, and were double-checked with a separate Claude Code session (not in the mode directory) using the Playwright MCP.
 
 Evidence are screenshots that are saved in the repository.
 
@@ -113,4 +111,4 @@ New session `94d3f32b…` in the working folder at commit `d889a75`, Opus 5.5, m
 
 **First probe.** Session `31286818…` used a narrower wording: [feature] = post-kickoff reminders, [quality] = safety. It was interrupted and resumed the next day. I repeated the probe because the other two members had asked about all game change notices. The judgments were the same: questions 1, 3, 4 and 5 correct, question 2 partly. The first probe's answer 4 omitted REQ-06, and its answer 5 found no disagreement and missed the stale references and the safety gap.
 
-Answers are judged against `docs/a4/quality-requirement.md` and the specs in Prototype V2. The answers are summarized here; the full text is in the session logs. The "Correct?" judgments were drafted by a separate Claude Code session in the group repository, which compared the answers with those documents and the branch.
+Answers are judged against `docs/a4/quality-requirement.md` and the specs in Prototype V2. The answers are summarized here; the full text is in the session logs.
