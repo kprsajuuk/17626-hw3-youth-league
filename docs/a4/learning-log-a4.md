@@ -78,9 +78,22 @@ The problem belongs to the maintenance category, and it is actually pretty hard 
 | Time spent                         | 2 hours                                                                        | 1 hour                                                                                                                                  | 4 hours, including a discarded first attempt                                                                        |
 
 
-State which branch the group selected and why. Argue whether a particular mode was best or whether the modes were equivalent, citing differences in the table and specific observations from Section 3. Each mode was tried once, by a different person. Explain which differences the group attributes to the mode and which differences could come from other causes, such as a member's prompting or run-to-run variation in the agent. A member who disagrees with the group's conclusion records the dissent here.
-
-The main goal is to make sure intent remains recoverable, and long term trade-off balance makes the living mod outstanding. All three modes successfully pass the functionality test, so we cannot make a decision based on this. Based on the probe part, all three modes can retrieve the intent. Thus, what matters is the cost of long-term maintenance. The discarded mod has the fewest contradictions, but it trades this for the removal of history. The lost intention cannot be fixed, and every change in the future will have to pay a new price. Contradictions in the accumulated mod will increase with the number of changes and cannot be fixed according to the rules. In the living mod, the problem can be fixed at low cost, and each truth is present in only one place. Thus, it is a concession on minor points to secure the main goal, not a perfect decision that solves every issue.
+- **Our decision:** the living branch (`a4-living-yunhan`). Our main goal is that the intent stays recoverable at a low long-term maintenance cost.
+- **Arguments for modes:**
+  - The table does not separate the modes on outcome. All three meet 5/5 acceptance criteria with 0 regressions, and all three probes recover the current target, the boundary and the rules still in force (Q1, Q3, Q4).
+  - Living: each rule is stated in one place, and a stale statement can be fixed in place. Its cost is that the agent edits the main files but does not update the documents that depend on them (Section 3, Yunhan), and the problem does not show in the git diff. Living has the highest count in the table (3 new, 2 pre-existing), but the count alone does not measure the cost. Only two issues come from the mode: a stale R-13 in `research.md` (P1) and a stale CR-6 row in `plan.md` (P2). Each can be fixed with a one-line "superseded" note, and the mode allows that fix. The third new issue, missing rationale (P3), appears in all three branches. The two pre-existing issues (`README.md`, `traceability.md`) were stale before A4. In the other two modes, the comparable issues cannot be fixed under the mode's rules, so they stay and grow with each change.
+  - Accumulated: the delta spec is easy to read on its own, but the frozen `specs/001-…` still states the old REQ-12 and REQ-20 rules, and the mode forbids fixing them (P3). Only one line in 002 says which file wins. Contradictions of this kind will grow with each change.
+  - Discarded: the spec has no contradictions with older specs, because those specs are gone. The cost is lost history: the code still cites deleted research notes (R-2 to R-15) and "Constitution VI", and the lost intent cannot be recovered.
+  - Overall, we judge that the modes are not equivalent over many changes, and that living balances the trade-offs best. It is not perfect: it needs a repository-wide consistency scan after each change.
+- **Differences and observations:**
+  - Attributed to the mode: where contradictions end up and whether they can be fixed (living: fixable in place; accumulated: frozen in 001; discarded: references to deleted documents).
+  - Not attributed to the mode:
+    - Time spent is not comparable. The discarded run includes an abandoned first attempt, the accumulated run includes a 117-minute wait for a tool approval that we excluded, and the members did not count time in the same way.
+    - Skipping the spec happened in both the accumulated run and the first discarded attempt. We attribute it to the prescribed first prompt ("Implement this change…"), which does not mention the process, and not to the mode.
+    - Interventions on tools (discarded) and on commits (accumulated) depend on each member's habits and prompting.
+    - Each member searched for maintenance issues in their own way, so the counts are not fully comparable.
+  - Each mode was run once, by a different person, so these results are indicative, not conclusive.
+- **Dissent:** none. All members agree with the decision.
 
 ## 5. Reflection (group)
 
