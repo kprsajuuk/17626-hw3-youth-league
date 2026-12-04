@@ -42,6 +42,20 @@ A run with few problems, or with none, is a valid finding. In that case, describ
 
 Then summarize your intervention notes and probe results. State what your mode preserved, and what your mode lost, duplicated or left in contradiction.
 
+### Ying, Discarded
+
+All five acceptance criteria were met and I found no regressions in REQ-01 to REQ-20, apart from the changes A4-CR-2 asks for. These are the main problems I observed:
+
+- **The agent skipped the spec (specify).** In my first attempt, it went straight to code. I noticed because the branch had a code commit but no `specs/` folder. This was a requirements issue, because the prompt only said to implement the change and did not state the process. I undid the commit and started a new session that worked spec-first.
+- **Broken test line (implement).** Also in the first attempt, an edit by the agent left a broken line in `reminders.test.js`. I saw it in a permission prompt. This was an implementation defect, because the agent's own edit caused it. The agent repaired it, and I later discarded that attempt.
+- **Missing rationale (specify).** The fresh-session probe could not find why we chose 60 minutes and 15 minutes. This was a maintenance issue, because the next person cannot recover the reasons from the branch. The mode was not the only cause, since I only gave the agent sections 1 to 3 of `quality-requirement.md`. I recorded it but did not fix it.
+- **Stale comments (implement and validate).** Some code comments cite documents that were deleted, and `permissions.js` still says "nothing after kickoff". I found these by searching the code and through the probe. These were maintenance issues, because the code changed or the documents were removed but the comments stayed. I recorded them but did not fix them.
+- **Safety gap when a game changes twice (specify).** If a game moves from 10:00 to 13:00 and a second notice only changes the field, the 10:00 reminders are cancelled. A family still expecting 10:00 gets no reminder then. The probe found this and I confirmed it by reading the code. This was a requirements issue.
+
+The probe results show that four of the five answers were correct and one was partly correct. The partly correct one was about why the target was chosen and what trade-off was accepted.
+
+**What the mode preserved and lost:** The mode preserved the existing behavior, because the agent could recover most of the earlier rules from the code and tests. It lost the old documents that explained past decisions. The probe found no direct contradiction between the spec, code and tests. However, the stale comments could still mislead the next person.
+
 ### Lynn, Accumulated
 
 I did not encounter many significant challenges during this process. The main issue occurred during the implementation stage is that the agent initially started implementing the change without writing a specification first. I interrupted the process and instructed it to create a spec before proceeding with the plan and implementation. I believe this intervention helped prevent potential requirements and implementation issues by ensuring that the change was clearly defined before coding began.
