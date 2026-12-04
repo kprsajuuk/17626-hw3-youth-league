@@ -4,23 +4,6 @@
 
 Summarize how the group classified, analyzed and ranked the requests, and why the group selected the request it implemented. Explain the disagreement that was hardest to resolve and how the group resolved that disagreement.
 
-We classified each request by comparing it with what the V2 spec already stated. There are the main requests we chose: A4-CR-1, A4-CR-2, A4-CR-3 and A4-CR-4.
-
-Changes of intent: "The coach's list reveals custody restrictions" (A4-CR-1) and "reminders stop at kickoff" (A4-CR-2). We classified them as so because V2 did what the spec said but the stakeholders now want something different.
-
-Change of approach: "status marks are hard to read on a phone" (A4-CR-4), because the spec already expects coaches to find unconfirmed families quickly.
-
-We then ranked the requests by how likely each problem is and how serious it is when it happens:
-
-1. "Reminders stop at kickoff" (A4-CR-2): High likelihood, Major criticality. The side effects are mostly minor and Mike stated the need clearly.
-2. "The coach's list reveals custody restrictions" (A4-CR-1): also High and Major, but the change is riskier and we still need an answer from Brenda.
-3. "Status marks are hard to read on a phone" (A4-CR-4): High likelihood but Minor criticality, because the coach can still find the unconfirmed families in the list above the table.
-4. "A reminder about an old move" (A4-CR-3): Low and Minor, because V2 already handles it.
-
-We selected "reminders stop at kickoff" (A4-CR-2) to implement. Only on out of two changes of intent could be selected and we chose A4-CR-2 ultimately because its main side effect is extra messages, which we can limit by stopping the reminders after a set time.
-
-Hardest disagreement: which maintenance mode was the best. At first, two members voted for the living spec and one member voted for accumulated changes. We resolved it by discussing the modes in depth and comparing our evidence files. After that, the third member decided that the living spec was the better one, so we all agreed on it.
-
 ## 2. Quality Requirement and Acceptance Criteria (group)
 
 Explain how the group got from the stakeholder's words to numbers. Discuss the assumptions and trade-offs that mattered most, and any criterion that the baseline measurement made the group revise.
@@ -66,16 +49,30 @@ Regarding the intervention notes and fresh-session probe, the mode preserved the
 
 Overall, the implementation was successful, but the main areas for improvement were enforcing the specification-first workflow.
 
+
+
+### Yunhan Li, Living
+
+I worked on the living mod. Under this mod, there is only one version of the spec, and it describes how the system should work. All changes edit [spec.md](http://spec.md) directly, then go through planning, then tasks, and then implementation. From this exercise, I feel that we don't need to focus on too many different files; we only need to take care of the spec diff, and then we can know what has changed within the requirements. So basically, there isn't much to determine, even though the process itself still changed many different files.
+
+The mode preserves most of the spec doc and only edits a small part of it. This makes it easier for humans to evaluate and review the change. However, the connections between different parts are lost, and we need to update other parts to match the changes, and it is hard to realize this issue. This issue happens in the design phase, but it is hidden; if we miss it, it will cause bigger issues in the development phase.
+
+Thus, the problem is that the agent only modifies the main file, like the spec, tasks, and contracts, but does not update the rest of the md files. I think the way to solve this issue is to scan the whole repository after finishing editing everything, because there might be some conflicts that need to be detected before implementation.
+
+The problem belongs to the maintenance category, and it is actually pretty hard to detect. The issue itself will not show up within git diff, so it is hard to catch it at the commit phase. However, the philosophy of SDD allows the agent to manage the docs itself. As long as we have this process, we can at least try to detect the issue. So basically I ask the LLM to scan the repository and present any conflicts within the requirements in the docs. In this way the issue can be addressed. It is still a maintenance issue. I don't think it will cause a lot, but it will cause a lot of trouble if we miss it completely, because it will incorrectly guide the agent.
+
 ## 4. Mode Comparison (group)
 
-| Measure | Living spec | Accumulated changes | Discarded spec |
-| --- | --- | --- | --- |
-| Acceptance criteria met | | | |
-| Regressions found | | | |
-| Interventions, by knowledge source | | | |
-| Maintenance issues found | | | |
-| Probe answers correct, out of 5 | | | |
-| Time spent | | | |
+
+| Measure                            | Living spec                                                                    | Accumulated changes | Discarded spec |
+| ---------------------------------- | ------------------------------------------------------------------------------ | ------------------- | -------------- |
+| Acceptance criteria met            | Acceptance criteria met: 5/5, all reaching the target values                   |                     |                |
+| Regressions found                  | 0                                                                              |                     |                |
+| Interventions, by knowledge source | 2 knowledge-type interventions: pasting Sections 1–3 and the mode instructions |                     |                |
+| Maintenance issues found           | 3 newly added, 2 pre-existing                                                  |                     |                |
+| Probe answers correct, out of 5    | 3 questions fully correct, Q3 mostly correct, Q2 partially correct             |                     |                |
+| Time spent                         | 2 hours                                                                        |                     |                |
+
 
 State which branch the group selected and why. Argue whether a particular mode was best or whether the modes were equivalent, citing differences in the table and specific observations from Section 3. Each mode was tried once, by a different person. Explain which differences the group attributes to the mode and which differences could come from other causes, such as a member's prompting or run-to-run variation in the agent. A member who disagrees with the group's conclusion records the dissent here.
 
@@ -86,3 +83,4 @@ State which branch the group selected and why. Argue whether a particular mode w
 - What will the next change request cost under each mode? What will the tenth change request cost?
 - Under what project conditions would the group choose each mode?
 - What evidence from your work would the group show management to argue for or against adopting a single mode across the company?
+
