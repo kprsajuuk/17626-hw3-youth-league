@@ -1,6 +1,6 @@
 # Game Change Notice — Youth Soccer League Prototype
 
-17-626 Requirements for Information Systems, HW3 (team project).
+17-626 Requirements for Information Systems, HW4 (team project).
 
 When a youth soccer game is **cancelled or moved**, the league administrator verifies the change
 and publishes **one official status**. The **right families, and only them**, are notified, and
