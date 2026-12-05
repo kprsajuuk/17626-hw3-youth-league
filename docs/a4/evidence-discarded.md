@@ -3,8 +3,16 @@
 - **Member:** Ying Wong
 - **Mode:** Discarded
 - **Branch:** https://github.com/kprsajuuk/17626-hw3-youth-league/tree/a4-discarded-ying
-- **Claude Code model:** Opus 5.5
-- **Effort level:** Medium
+- **Claude Code model:** Opus 5.5 (`claude-opus-5-5`) in every session, the model the group agreed on
+- **Effort level:** medium in every session, the level the group agreed on
+- **Sessions** (times in EST, from the session logs; every session ran in the working folder, and its log records Opus 5.5 and medium effort):
+
+  | Session | Time | Model / effort | Purpose |
+  | --- | --- | --- | --- |
+  | `9d44da67` | 12-01 18:44–19:50 | Opus 5.5 / medium | Attempt 1: the agent went straight to code without a spec; the commit was undone (§3) |
+  | `3f90b726` | 12-01 19:50 – 12-03 14:00 | Opus 5.5 / medium | Attempt 2: spec, plan, tasks and implementation in Spec Kit order; the commits on the branch |
+  | `31286818` | 12-03 20:41 – 12-04 12:56 | Opus 5.5 / medium | First fresh-session probe, with an earlier wording of the questions ([feature] = post-kickoff reminders); interrupted and resumed |
+  | `94d3f32b` | 12-04 14:42–14:46 | Opus 5.5 / medium | Second fresh-session probe, with the same wording as the other two modes; reported in §5 |
 - **Time spent:** about 4 hours, including human review time
 - **Session logs:** `docs/a4/session-logs-discarded/`, copied after Step 5 with `bash a4-kit/a4-setup.sh save-logs discarded`
 

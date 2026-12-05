@@ -17,7 +17,12 @@
   | `f9a64112` | 12-03 23:39–23:43 | First message pasted; the agent started reading the domain code toward implementation. I interrupted and restarted. |
   | `b6e5e1f2` | 12-03 23:44 | First message pasted again; same direction; interrupted at the first tool use and restarted. |
   | `70e707c8` | 12-03 23:45 – 12-04 02:08 | Implementation (interventions 1–3 in §4) |
-  | `571980c4` | 12-04 12:00–12:01 | Fresh-session probe (§5) |
+  | `571980c4` | 12-04 12:00–12:01 | First fresh-session probe: blind, with an earlier wording of the questions (see §5, "Limit of this probe") |
+  | `eb40dd56` | 12-04 12:49 | Session opened and closed after about 10 seconds; no message sent, no model reply |
+  | `1870a8d8` | 12-04 13:00–13:06 | Second probe with the same question wording as `evidence-living.md`; reported in §5. Not blind: the prompt also asked it to rewrite §5 of this file, so it read this file and `docs/a4/quality-requirement.md` |
+
+  Every session that sent a message ran in the working folder with Opus 5.5 (`claude-opus-5-5`) at
+  medium effort, as the session logs record.
 
 - **Time spent:**
   - **Step 4 (agent work):** 23:39 to 02:08, about 2 h 30 min wall clock. This includes a 117-minute
